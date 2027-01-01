@@ -415,6 +415,23 @@ const isP = (c, r) => {
 };
 const cc = (c, r) => ({x: OX + c * CL + 23, y: OY + r * CL + 23});
 
+function closestToVeil(enemies) {
+  const end = cc(PT[PT.length - 1].c, PT[PT.length - 1].r);
+  let target = null, best = Infinity;
+  enemies.forEach(e => {
+    const distance = Math.hypot(e.x - end.x, e.y - end.y);
+    if (distance < best) {
+      best = distance;
+      target = e;
+    }
+  });
+  return target;
+}
+
+function targetInRange(enemies, x, y, range) {
+  return closestToVeil(enemies.filter(e => Math.hypot(e.x - x, e.y - y) <= range));
+}
+
 function drawTok(t, x, y) {
   const id = t.sp.id;
   ctx.save();
@@ -989,7 +1006,7 @@ function updShikigami(dt) {
         h.x += (dx / ds) * h.spd * dt;
         h.y += (dy / ds) * h.spd * dt;
       }
-      const hitEnemy = bt.em.find(e => Math.hypot(e.x - h.x, e.y - h.y) <= (e.bs ? 22 : 17));
+      const hitEnemy = closestToVeil(bt.em.filter(e => Math.hypot(e.x - h.x, e.y - h.y) <= (e.bs ? 22 : 17)));
       if (hitEnemy) {
         const recoil = Math.min(h.hp, Math.round(hitEnemy.hp * 0.72));
         hitEnemy.sl = Math.max(hitEnemy.sl, 2.5);
@@ -1019,7 +1036,7 @@ function updShikigami(dt) {
     }
 
     if (holdPos && h.atkCd <= 0) {
-      const tg = inRng[0];
+      const tg = closestToVeil(inRng);
       h.ang = Math.atan2(tg.y - h.y, tg.x - h.x); if (Math.abs(tg.x - h.x) > 2) h.flip = tg.x < h.x;
       h.atkCd = h.atkRate;
 
@@ -1071,7 +1088,7 @@ function updShikigami(dt) {
 
     // Clash check if enemies physically collide with shikigami
     if (h.hitCd <= 0) {
-      const clash = bt.em.find(e => Math.hypot(e.x - h.x, e.y - h.y) <= (e.bs ? 20 : 15));
+      const clash = closestToVeil(bt.em.filter(e => Math.hypot(e.x - h.x, e.y - h.y) <= (e.bs ? 20 : 15)));
       if (clash) {
         h.hitCd = 0.65;
         let factor = h.kind === 'mahoraga' ? 0.42 * (1 - (h.adapt || 0) * 0.08)
@@ -1455,7 +1472,7 @@ function updateGojoSpecial(t, dt) {
   getGojoAbilities(t.lv).forEach(ability => {
     t.specialTms[ability.k] = Math.max(0, (t.specialTms[ability.k] || 0) - dt);
     if (t.specialTms[ability.k] > 0) return;
-    const tg = bt.em.find(e => Math.hypot(e.x - t.x, e.y - t.y) <= t.specialRp);
+    const tg = targetInRange(bt.em, t.x, t.y, t.specialRp);
     if (!tg) return;
     useGojoAbility(t, tg, ability);
     t.specialTms[ability.k] = ability.cd;
@@ -1533,7 +1550,7 @@ function upd(dt) {
     }
     t.tm -= dt;
     if (t.tm <= 0) {
-      const tg = bt.em.find(e => Math.hypot(e.x - t.x, e.y - t.y) <= t.rp);
+      const tg = targetInRange(bt.em, t.x, t.y, t.rp);
       if (tg) {
         t.tm = t.cd;
         if (t.sp.id === 'itadori') attackItadori(t, tg);
