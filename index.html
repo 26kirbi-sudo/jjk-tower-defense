@@ -216,7 +216,7 @@ const CH = [
   {id:'nobara',  n:'Нобара',         ri:1, cost:75,  dmg:46,  spd:1.45, rng:2.6,  rl:'Дальний бой',    ds:'Гвозди и Резонанс — полностью игнорирует броню',            pc:'#7dd3fc', ab:'Резонанс: игнорирует 100% брони'},
   {id:'itadori', n:'Итадори',        ri:2, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:3, cost:150, dmg:95,  spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
-  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:3.4,  rl:'Дальний бой',    ds:'Энергетические снаряды: красный — выстрел, синий — притяжение, фиолетовый — взрыв зоны', pc:'#c084fc', ab:'1 ур. красный выстрел • 3 ур. синее притяжение+стан • 5 ур. фиолетовый взрыв по площади+стан'}
+  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:1.4,  rl:'Ближний бой',    ds:'Обычные удары — белые кулаки; способность с перезарядкой: красный выстрел, синее притяжение, фиолетовый взрыв', pc:'#c084fc', ab:'Обычная атака: белый кулак • Способность (8с): 1 ур. красный выстрел • 3 ур. синее притяжение+стан • 5 ур. фиолетовый взрыв по площади+стан'}
 ];
 
 const GOJO_ABILITIES = [
@@ -226,6 +226,8 @@ const GOJO_ABILITIES = [
 ];
 
 const getGojoAbility = lv => lv >= 5 ? GOJO_ABILITIES[2] : lv >= 3 ? GOJO_ABILITIES[1] : GOJO_ABILITIES[0];
+const GOJO_SPECIAL_CD = 8;
+const GOJO_SPECIAL_RANGE = 3.4;
 
 let st = {
   tal: 1000,
@@ -1096,7 +1098,10 @@ cv.onclick = e => {
   const p = cc(c, r);
   const nt = {
     c, r, x:p.x, y:p.y, sp, lv:1, dmg:sp.dmg, rp:sp.rng * CL, cd:1 / sp.spd,
-    tm: sp.id === 'megumi' ? 0 : 0,
+    tm: 0,
+    specialTm: 0,
+    specialCd: sp.id === 'gojo' ? GOJO_SPECIAL_CD : 0,
+    specialRp: sp.id === 'gojo' ? GOJO_SPECIAL_RANGE * CL : 0,
     sumTm: sp.id === 'megumi' ? {hound:0.25, toad:0.35, nue:0.45, elephant:0.55, mahoraga:0.25} : null,
     spt: sp.cost, fl: 0
   };
@@ -1115,6 +1120,7 @@ const upT = () => {
   t.lv++;
   t.dmg = Math.round(t.dmg * 1.35);
   if (t.sp.id !== 'megumi') t.rp += 8;
+  if (t.sp.id === 'gojo') t.specialRp += 8;
   if (t.sp.id === 'megumi' && t.sumTm) {
     const unlocked = SHIKI.find(s => s.lv === t.lv);
     if (unlocked) t.sumTm[unlocked.k] = 0.15;
@@ -1143,12 +1149,15 @@ function renderInspectorHtml(force) {
     const cs = Math.round(t.sp.cost * .8 * t.lv);
     const flOn = t.sp.id === 'itadori' && t.fl > 0;
     const activeMah = t.sp.id === 'megumi' ? bt.hd.find(h => h.owner === t && h.kind === 'mahoraga') : null;
+    const gojoCd = t.sp.id === 'gojo' ? Math.max(0, t.specialTm || 0) : 0;
     const ik = `s:${t.c},${t.r}:${t.lv}:${bt.en >= cs ? 1 : 0}:${flOn ? 1 : 0}:${activeMah ? 1 : 0}`;
     if (!force && ik === _insKey) {
       const fe = document.getElementById('ins-fl');
       if (fe && flOn) fe.textContent = `ПОТОК (${t.fl.toFixed(1)}с): Урон ${Math.round(t.dmg * 1.35)}`;
       const me = document.getElementById('ins-mh');
       if (me && activeMah) me.textContent = `Адаптация Махораги: ${activeMah.adapt}/5`;
+      const gc = document.getElementById('ins-gojo-cd');
+      if (gc && t.sp.id === 'gojo') gc.textContent = gojoCd > 0 ? `Перезарядка: ${gojoCd.toFixed(1)}с` : 'Способность готова';
       return;
     }
     _insKey = ik;
@@ -1162,7 +1171,8 @@ function renderInspectorHtml(force) {
       extra = `${renderShikiPills(t.lv)}<div style="font-size:11px;color:#1d4ed8;font-weight:600;margin-bottom:5px">Призыв: ${unlockedNames} ${mahBadge}</div>`;
     } else if (t.sp.id === 'gojo') {
       const ability = getGojoAbility(t.lv);
-      extra = `<div style="margin-bottom:5px"><span class="ch" style="background:${ability.color};color:#fff">${ability.name}</span></div>`;
+      const cd = gojoCd > 0 ? `Перезарядка: ${gojoCd.toFixed(1)}с` : 'Способность готова';
+      extra = `<div style="margin-bottom:5px"><span class="ch" style="background:${ability.color};color:#fff">${ability.name}</span> <span class="ch" id="ins-gojo-cd">${cd}</span></div>`;
     }
     const dmgLabel = t.sp.id === 'megumi' ? 'Сила теней' : 'Урон';
     const upLabel = isMax ? `Макс. уровень (${MAX_LV})` : `Улучшить (${cs})`;
@@ -1205,7 +1215,7 @@ function lp(now) {
     uiAcc += dt;
     if (uiAcc >= 0.3) {
       uiAcc = 0;
-      if (bt.st && (bt.st.sp.id === 'itadori' || bt.st.sp.id === 'megumi')) renderInspectorHtml(false);
+      if (bt.st && (bt.st.sp.id === 'itadori' || bt.st.sp.id === 'megumi' || bt.st.sp.id === 'gojo')) renderInspectorHtml(false);
     }
   }
   drw();
@@ -1227,9 +1237,24 @@ function attackItadori(t, tg) {
 }
 
 function attackGojo(t, tg) {
+  dmgE(tg, t.dmg, 0);
+  bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:18, maxL:.25, l:.25, c:'#fff', fill:'#fff'});
+}
+
+function useGojoAbility(t, tg) {
   const ability = getGojoAbility(t.lv);
   bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y});
   bt.ef.push({x:t.x, y:t.y, r:20, maxL:.2, l:.2, c:ability.color});
+}
+
+function updateGojoSpecial(t, dt) {
+  t.specialTm = Math.max(0, t.specialTm - dt);
+  if (t.specialTm > 0) return;
+  const tg = bt.em.find(e => Math.hypot(e.x - t.x, e.y - t.y) <= t.specialRp);
+  if (!tg) return;
+  useGojoAbility(t, tg);
+  t.specialTm = t.specialCd;
+  if (bt.st === t) renderInspectorHtml();
 }
 
 function upd(dt) {
@@ -1278,6 +1303,7 @@ function upd(dt) {
 
   bt.tw.forEach(t => {
     if (t.fl > 0) t.fl = Math.max(0, t.fl - dt);
+    if (t.sp.id === 'gojo') updateGojoSpecial(t, dt);
     if (t.sp.id === 'megumi') {
       if (bt.em.length > 0 || bt.sq.length > 0) {
         SHIKI.forEach(s => {
@@ -1533,7 +1559,7 @@ function drawEffect(f) {
     ctx.translate(f.x, f.y);
     const s = .8 + pr * .4;
     ctx.scale(s, s);
-    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = fc; ctx.lineWidth = 1.5;
+    ctx.fillStyle = f.fill || '#0f172a'; ctx.strokeStyle = fc; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(-7, -5, 14, 10, 3); ctx.fill(); ctx.stroke();
     for (let k = 0; k < 4; k++) {
       ctx.beginPath(); ctx.arc(-4.5 + k * 3, -5, 1.5, 0, 7); ctx.fill(); ctx.stroke();
