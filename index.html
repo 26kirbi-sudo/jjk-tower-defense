@@ -973,9 +973,7 @@ function applyStun(e, dur) {
 }
 
 function dmgE(e, d, ig) {
-  const pierce = ig === true ? 1 : (typeof ig === 'number' ? ig : 0);
-  const effAr = e.ar * (1 - pierce);
-  const dealt = Math.max(1, Math.round(d * (1 - effAr)));
+  const dealt = Math.max(1, Math.round(d));
   e.hp -= dealt;
   bt.ef.push({type:'damage', x:e.x, y:e.y - 14, text:'-' + dealt, maxL:.55, l:.55, c:ig === true ? '#7dd3fc' : '#f8fafc'});
   if (e.hp <= 0) {
