@@ -101,7 +101,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <button class="btn" onclick="go('s-md')"><span>Играть</span><small>Выбор режима обороны и выход в бой</small></button>
     <div class="m-crd" onclick="go('s-in')"><b>Инвентарь</b><span>Управление отрядом (<span id="i-c">4</span>/4) и характеристики</span></div>
     <div class="m-crd" onclick="go('s-ga')"><b>Гача</b><span>Призыв персонажей • <span id="g-t">1000</span> талисм.</span></div>
-    <div class="m-crd" onclick="go('s-awaken')"><b>Пробуждение Годжо</b><span>Кристаллы: <span id="m-aw-c">0</span> • Форма: <span id="m-aw-form">Годжо</span> • превращение вне боя</span></div>
+    <div class="m-crd" onclick="go('s-awaken')"><b>Пробуждение</b><span>Все пробуждения • Кристаллы: <span id="m-aw-c">0</span></span></div>
   </div>
 </div>
 
@@ -110,13 +110,13 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Выбор режима</h3></div>
     <div class="md sel" id="md-story" onclick="sMd('story')"><div class="md-h"><span>Стори</span><span class="tag">15 этапов</span></div><div style="font-size:12px;color:#d1d5db">Новые локации на 5, 10, 15 • разные мобы и боссы</div></div>
     <div class="md" id="md-endless" onclick="sMd('endless')"><div class="md-h"><span>Бесконечный</span><span class="tag">∞ волн</span></div><div style="font-size:12px;color:#d1d5db">Нарастающий натиск • +20 талисм./волна</div></div>
-    <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Пробуждение</span><span class="tag">20 волн</span></div><div style="font-size:12px;color:#d1d5db">Бетонные платформы и колонны • финал: Тоджи • +1 кристалл</div></div>
+    <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Пробуждение</span><span class="tag">1 рейд</span></div><div style="font-size:12px;color:#d1d5db">Выбери рейд • бетонные платформы • +1 кристалл</div></div>
   </div>
   <div class="cnt">
-    <button class="out" style="width:100%;margin-bottom:8px" onclick="go('s-awaken')">Пробуждение Годжо • <span id="md-aw-c">0</span> крист.</button>
+    <button class="out" style="width:100%;margin-bottom:8px" onclick="go('s-awaken')">Пробуждение • <span id="md-aw-c">0</span> крист.</button>
     <div style="display:flex;gap:8px">
       <button class="out" onclick="go('s-in')">Отряд</button>
-      <button class="btn c" style="flex:1.4;margin:0" onclick="st.md === 'story' ? go('s-story') : stB()">Начать бой</button>
+      <button class="btn c" style="flex:1.4;margin:0" onclick="st.md === 'story' ? go('s-story') : st.md === 'boss' ? go('s-raid') : stB()">Начать бой</button>
     </div>
   </div>
 </div>
@@ -133,6 +133,22 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
       <button class="out" onclick="go('s-in')">Отряд</button>
       <button class="btn c" style="flex:1.4;margin:0" onclick="stB()">Начать этап</button>
     </div>
+  </div>
+</div>
+
+<div id="s-raid" class="scr">
+  <div class="hdr">
+    <div class="nav"><button class="bk" onclick="go('s-md')">← К режимам</button><h3 style="margin:0">Пробуждение • Выбор рейда</h3></div>
+    <span class="bg" id="raid-progress">Пройдено: 0/1</span>
+    <p class="desc" style="margin:0">Выбери доступный рейд. После победы следующая карточка откроется, если рейд будет добавлен.</p>
+  </div>
+  <div class="cnt">
+    <div id="raid-stages" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
+    <div style="display:flex;gap:8px;margin:12px 0 8px">
+      <button class="out" onclick="go('s-in')">Отряд</button>
+      <button class="out" onclick="go('s-awaken')">Пробуждения</button>
+    </div>
+    <button class="btn c" style="margin:0" onclick="stB()">Начать рейд</button>
   </div>
 </div>
 
@@ -170,11 +186,12 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
 
 <div id="s-awaken" class="scr">
   <div class="hdr">
-    <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Пробуждение Годжо</h3></div>
+    <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Пробуждение</h3></div>
     <span class="bg" style="background:rgba(168,85,247,.25);color:#e9d5ff">Кристаллы: <span id="aw-c">0</span></span>
-    <p class="desc" style="margin:0">Пробуждение — не улучшение характеристик. Годжо превращается в отдельного персонажа — улучшенную форму Годжо. Стоимость: 30 кристаллов.</p>
+    <p class="desc" style="margin:0">Все пробуждения персонажей. Доступные превращения открыты ниже; остальные формы будут добавлены позже.</p>
   </div>
   <div class="cnt">
+    <b style="font-size:13px;display:block;margin-bottom:8px">Все пробуждения</b>
     <div class="cc" style="background:#f5f3ff;border-color:#ddd6fe">
       <div class="ct">
         <div class="av" id="aw-avatar"></div>
@@ -184,6 +201,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
       <button class="btn c" id="aw-button" style="margin:0" onclick="awakenGojo()">Пробудить Годжо — 30 кристаллов</button>
       <p style="font-size:11px;color:#64748b;margin:10px 0 0">Это отдельная форма персонажа, а не уровень. Финальные характеристики улучшенной версии будут добавлены позже.</p>
     </div>
+    <div id="other-awakenings"></div>
     <button class="out" style="width:100%;margin-top:10px" onclick="go('s-md')">К выбору режима</button>
   </div>
 </div>
@@ -283,12 +301,16 @@ let st = {
   storyUnlocked: 1,
   storyCompleted: {},
   storyStage: 1,
+  raidUnlocked: 1,
+  raidCompleted: {},
+  raidSelected: 1,
   as: {}
 };
 
 const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Пробуждение'};
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
 const GOJO_AWAKENING_COST = 30;
+const AWAKENING_RAID_COUNT = 1;
 const gojoFormName = () => st.gojoAwakened ? 'Пробужденный Годжо' : 'Годжо';
 const LOCAL_SAVE_KEY = 'jjk-local-save-v1';
 const loadStoryProgress = () => {
@@ -301,6 +323,9 @@ const loadStoryProgress = () => {
       st.storyCompleted = saved.completed && typeof saved.completed === 'object' ? saved.completed : {};
       st.storyStage = Math.max(1, Math.min(st.storyUnlocked, Number.isInteger(saved.stage) ? saved.stage : 1));
     }
+    if (Number.isInteger(saved.raidUnlocked)) st.raidUnlocked = Math.max(1, Math.min(AWAKENING_RAID_COUNT, saved.raidUnlocked));
+    if (saved.raidCompleted && typeof saved.raidCompleted === 'object') st.raidCompleted = saved.raidCompleted;
+    if (Number.isInteger(saved.raidSelected)) st.raidSelected = Math.max(1, Math.min(st.raidUnlocked || 1, saved.raidSelected));
     if (saved.own && typeof saved.own === 'object' && st.own && typeof st.own === 'object') {
       Object.keys(st.own).forEach(id => {
         if (!Object.prototype.hasOwnProperty.call(saved.own, id)) return;
@@ -339,6 +364,9 @@ const saveStoryProgress = () => {
       unlocked:st.storyUnlocked,
       completed:st.storyCompleted,
       stage:st.storyStage,
+      raidUnlocked:st.raidUnlocked || 1,
+      raidCompleted:st.raidCompleted || {},
+      raidSelected:st.raidSelected || 1,
       own:st.own,
       sq:st.sq,
       tal:st.tal,
@@ -377,6 +405,7 @@ const sMd = m => {
   document.getElementById('md-' + m).classList.add('sel');
   ui();
   if (m === 'story') go('s-story');
+  if (m === 'boss') go('s-raid');
 };
 
 const tgSq = id => {
@@ -430,7 +459,6 @@ function renderAwakening() {
   setText('m-aw-c', crystals);
   setText('md-aw-c', crystals);
   setText('aw-c', crystals);
-  setText('m-aw-form', gojoFormName());
   setText('aw-title', awakened ? 'Пробужденный Годжо' : 'Годжо • Обычная форма');
   const avatar = document.getElementById('aw-avatar');
   if (avatar) {
@@ -444,6 +472,8 @@ function renderAwakening() {
     button.disabled = awakened;
     button.textContent = awakened ? 'Годжо пробужден' : `Пробудить Годжо — ${GOJO_AWAKENING_COST} кристаллов`;
   }
+  const others = document.getElementById('other-awakenings');
+  if (others) others.innerHTML = CH.filter(c => c.id !== 'gojo').map(c => `<div class="cc" style="opacity:.65"><div class="ct"><div class="av">${svg(c.id)}</div><div><b>${c.n}</b><br><span class="rp r-0">Скоро</span></div></div><div style="font-size:11px;color:#64748b">Пробуждение будет добавлено позже</div><button class="bsq lk" disabled style="margin-top:8px">Заблокировано</button></div>`).join('');
 }
 
 function awakenGojo() {
@@ -496,6 +526,7 @@ function ui() {
     return `<div class="cc" style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><div class="av" style="width:42px;height:42px">${svg(c.id)}</div><div><b style="font-size:13px">${c.n}</b><br><span class="rp ${r.c}">${r.n}</span></div></div><b>${r.p}%</b></div>`;
   }).join('');
   renderStoryStages();
+  renderAwakeningRaids();
   renderAwakening();
 }
 
@@ -1036,29 +1067,31 @@ function drawGojoBossModel() {
 
 function drawTojiModel() {
   ctx.save();
-  ctx.scale(1.08, 1.08);
+  ctx.scale(1.05, 1.05);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(-8,5); ctx.lineTo(-1,5); ctx.lineTo(-4,19); ctx.lineTo(-12,19); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(1,5); ctx.lineTo(8,5); ctx.lineTo(12,19); ctx.lineTo(4,19); ctx.closePath(); ctx.fill(); ctx.stroke();
-  bossLimb([[-10,-4],[-18,3],[-16,13]], '#111827', 5, '#000');
-  bossLimb([[10,-4],[18,3],[16,13]], '#111827', 5, '#000');
+  ctx.fillStyle = '#d1d5db'; ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(-9,3); ctx.lineTo(0,3); ctx.lineTo(-2,20); ctx.lineTo(-15,20); ctx.quadraticCurveTo(-12,10,-9,3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,3); ctx.lineTo(9,3); ctx.quadraticCurveTo(12,10,15,20); ctx.lineTo(2,20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-7,7); ctx.lineTo(-10,18); ctx.moveTo(7,7); ctx.lineTo(10,18); ctx.stroke();
   ctx.fillStyle = '#fde68a';
-  ctx.beginPath(); ctx.arc(-16,14,3,0,7); ctx.arc(16,14,3,0,7); ctx.fill();
-  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.3;
-  ctx.beginPath(); ctx.moveTo(-12,-7); ctx.quadraticCurveTo(0,-12,12,-7); ctx.lineTo(9,9); ctx.lineTo(0,13); ctx.lineTo(-9,9); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath(); ctx.moveTo(-5,-8); ctx.lineTo(5,-8); ctx.lineTo(3,5); ctx.lineTo(0,9); ctx.lineTo(-3,5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath(); ctx.moveTo(-2,-7); ctx.lineTo(2,-7); ctx.lineTo(3,1); ctx.lineTo(0,6); ctx.lineTo(-3,1); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-8,21,5,2.5,0,0,7); ctx.ellipse(8,21,5,2.5,0,0,7); ctx.fill();
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(-10,1,20,4);
+  ctx.beginPath(); ctx.moveTo(-2,4); ctx.lineTo(-5,12); ctx.lineTo(0,9); ctx.lineTo(3,13); ctx.lineTo(3,4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-11,-8); ctx.quadraticCurveTo(0,-12,11,-8); ctx.lineTo(9,4); ctx.lineTo(-9,4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  bossLimb([[-10,-5],[-17,1],[-10,5]], '#fde68a', 4, '#92400e');
+  bossLimb([[10,-5],[17,2],[12,8]], '#fde68a', 4, '#92400e');
+  ctx.fillStyle = '#fde68a';
+  ctx.beginPath(); ctx.arc(-9,4,3,0,7); ctx.arc(12,8,3,0,7); ctx.fill();
   ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.ellipse(0,-17,7,8,0,0,7); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#111827';
   ctx.beginPath(); ctx.moveTo(-8,-18); ctx.lineTo(-10,-27); ctx.lineTo(-4,-23); ctx.lineTo(-2,-31); ctx.lineTo(2,-24); ctx.lineTo(7,-29); ctx.lineTo(8,-18); ctx.quadraticCurveTo(0,-25,-8,-18); ctx.fill();
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath(); ctx.ellipse(-3,-16,1.8,1.3,0,0,7); ctx.ellipse(3,-16,1.8,1.3,0,0,7); ctx.fill();
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.ellipse(-3,-16,1.5,1.2,0,0,7); ctx.ellipse(3,-16,1.5,1.2,0,0,7); ctx.fill();
   ctx.strokeStyle = '#92400e'; ctx.lineWidth = .8;
-  ctx.beginPath(); ctx.moveTo(-2,-11); ctx.lineTo(2,-11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2,-11); ctx.quadraticCurveTo(0,-9,3,-11); ctx.stroke();
   ctx.restore();
 }
 
@@ -1411,10 +1444,12 @@ function stB() {
   if (aid) cancelAnimationFrame(aid);
   resizeCv();
   const storyStart = st.md === 'story' ? st.storyStage : 1;
+  const raid = st.md === 'boss' ? awakeningRaid(st.raidSelected) : null;
   bt = {
     en: 400, lv: VEIL_MAX_HP, wv: storyStart,
-    mw: st.md === 'story' ? 15 : st.md === 'boss' ? 20 : 999,
+    mw: st.md === 'story' ? 15 : st.md === 'boss' ? (raid ? raid.waves.length : 20) : 999,
     storySingle: st.md === 'story',
+    raidId: raid ? raid.id : null,
     stageWave: 1, stageWaves: st.md === 'story' ? storyWaves(storyStart) : 1,
     sp: 1, ps: 0, sc: st.sq[0], st: null,
     tw: [], em: [], pr: [], ef: [], dl: [], hd: [],
@@ -1436,7 +1471,7 @@ function stB() {
 const exB = () => {
   if (aid) cancelAnimationFrame(aid);
   bt = null;
-  go(st.md === 'story' ? 's-story' : 's-m');
+  go(st.md === 'story' ? 's-story' : st.md === 'boss' ? 's-raid' : 's-m');
 };
 const tgS = () => {
   if (!bt) return;
@@ -1526,6 +1561,10 @@ const AWAKENING_WAVES = [
   {mobs:{spirit:5,runner:5,tank:2,regen:2}},
   {mobs:{curse:5,runner:5,tank:2},boss:'toji'}
 ];
+const AWAKENING_RAIDS = [
+  {id:1,n:'Бетонные платформы',description:'20 волн • финал: Тоджи',waves:AWAKENING_WAVES,location:AWAKENING_LOCATION}
+];
+const awakeningRaid = id => AWAKENING_RAIDS.find(r => r.id === id) || AWAKENING_RAIDS[0];
 
 const storyStage = w => STORY_STAGES[Math.max(0, Math.min(STORY_STAGES.length - 1, w - 1))];
 const storyWaves = w => Math.min(6, 3 + Math.floor((Math.max(1, w) - 1) / 4));
@@ -1560,6 +1599,44 @@ function completeStoryStage(stage) {
   saveStoryProgress();
 }
 
+function renderAwakeningRaids() {
+  const box = document.getElementById('raid-stages');
+  if (!box || typeof AWAKENING_RAIDS === 'undefined') return;
+  if (!st.raidCompleted || typeof st.raidCompleted !== 'object') st.raidCompleted = {};
+  if (!Number.isFinite(st.raidUnlocked)) st.raidUnlocked = 1;
+  if (!Number.isFinite(st.raidSelected)) st.raidSelected = 1;
+  box.innerHTML = AWAKENING_RAIDS.map(r => {
+    const locked = r.id > st.raidUnlocked, done = !!st.raidCompleted[r.id], selected = st.raidSelected === r.id;
+    const status = locked ? '🔒 Заблокирован' : done ? '✓ Пройден' : r.description;
+    const cls = locked ? 'lk' : selected ? 'in' : 'out';
+    const action = locked ? 'disabled' : `onclick="selectAwakeningRaid(${r.id})"`;
+    return `<button class="bsq ${cls}" ${action} style="text-align:left"><b>${r.id}. ${r.n}</b><br><small>${status}</small></button>`;
+  }).join('');
+  const done = AWAKENING_RAIDS.filter(r => st.raidCompleted[r.id]).length;
+  const progress = document.getElementById('raid-progress');
+  if (progress) progress.textContent = `Пройдено: ${done}/${AWAKENING_RAIDS.length} • Открыто до ${st.raidUnlocked}`;
+}
+
+function selectAwakeningRaid(id) {
+  const raid = AWAKENING_RAIDS.find(r => r.id === id);
+  if (!Number.isInteger(id) || !raid || id > st.raidUnlocked) return tst('Рейд заблокирован!');
+  st.raidSelected = id;
+  saveStoryProgress();
+  renderAwakeningRaids();
+}
+
+function completeAwakeningRaid(id) {
+  const raid = AWAKENING_RAIDS.find(r => r.id === id);
+  if (!raid) return;
+  if (!st.raidCompleted || typeof st.raidCompleted !== 'object') st.raidCompleted = {};
+  st.raidCompleted[id] = true;
+  st.raidUnlocked = Math.max(st.raidUnlocked || 1, Math.min(AWAKENING_RAIDS.length, id + 1));
+  const next = AWAKENING_RAIDS.find(r => r.id === id + 1);
+  if (next) st.raidSelected = next.id;
+  saveStoryProgress();
+  renderAwakeningRaids();
+}
+
 function qStory(w, wave = 0, waves = 1) {
   const s = storyStage(w), fish = !!STORY_LOCATIONS[s.loc].fish, pool = fish ? STORY_FISH_MOBS : STORY_MOBS;
   const multi = wave > 0, count = multi ? Math.floor(s.count / waves) + (wave <= s.count % waves ? 1 : 0) : s.count, hpMul = multi ? STORY_WAVE_HP : 1;
@@ -1575,7 +1652,8 @@ function qStory(w, wave = 0, waves = 1) {
 }
 
 function qAwakening(w) {
-  const config = AWAKENING_WAVES[Math.max(0, Math.min(AWAKENING_WAVES.length - 1, w - 1))];
+  const raid = awakeningRaid(st.raidSelected), waves = raid.waves;
+  const config = waves[Math.max(0, Math.min(waves.length - 1, w - 1))];
   Object.keys(config.mobs).forEach(key => {
     const m = AWAKENING_MOBS[key], count = config.mobs[key];
     for (let i = 0; i < count; i++) {
@@ -1742,7 +1820,7 @@ function bUi(force) {
   document.getElementById('b-lv').textContent = bt.lv;
   document.getElementById('b-wv-label').textContent = st.md === 'story' ? `Этап ${bt.wv} • волна` : st.md === 'boss' ? 'Волна рейда' : 'Волна';
   document.getElementById('b-wv').textContent = st.md === 'story' ? `${bt.stageWave || 1}/${bt.stageWaves || 1}` : st.md === 'endless' ? bt.wv + '/∞' : bt.wv + '/' + bt.mw;
-  document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : st.md === 'boss' ? `Пробуждение • ${AWAKENING_LOCATION.n}` : MODE_NAMES[st.md];
+  document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : st.md === 'boss' ? `Пробуждение • ${awakeningRaid(st.raidSelected).n}` : MODE_NAMES[st.md];
   document.getElementById('aw-label').textContent = st.md === 'story' ? 'Лёгкие волны этапа' : 'Авто-старт волн';
   document.getElementById('aw').disabled = st.md === 'story';
   document.getElementById('b-next').textContent = st.md === 'story' ? 'След. этап' : 'След. волна';
@@ -2070,7 +2148,10 @@ function upd(dt) {
         st.tal += bn;
         const crystalReward = st.md === 'boss' ? 1 : 0;
         if (crystalReward) st.crystals = (st.crystals || 0) + crystalReward;
-        if (st.md === 'boss') bt.autoMenu = true;
+        if (st.md === 'boss') {
+          bt.autoMenu = true;
+          if (typeof completeAwakeningRaid === 'function') completeAwakeningRaid(bt.raidId || st.raidSelected);
+        }
         if (typeof saveStoryProgress === 'function') saveStoryProgress();
         bt.rewarded = true;
         bt.ov = 1;
@@ -2155,7 +2236,7 @@ function drawConcreteColumn(x, y) {
 }
 
 function drawMap() {
-  const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : st.md === 'boss' && bt ? AWAKENING_LOCATION : null;
+  const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : st.md === 'boss' && bt ? awakeningRaid(st.raidSelected).location : null;
   const trail = !!(loc && loc.flowers), river = !!(loc && loc.river), beach = !!(loc && loc.beach), concrete = !!(loc && loc.concrete);
   const bg = ctx.createLinearGradient(0, 0, LW, LH);
   bg.addColorStop(0, loc ? loc.bg1 : '#171223');
