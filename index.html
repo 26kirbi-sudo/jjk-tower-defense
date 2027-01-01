@@ -234,7 +234,7 @@ const CH = [
   {id:'nobara',  n:'Нобара',         ri:1, cost:75,  dmg:46,  spd:1.45, rng:2.6,  rl:'Дальний бой',    ds:'Гвозди и Резонанс — полностью игнорирует броню',            pc:'#7dd3fc', ab:'Резонанс: игнорирует 100% брони'},
   {id:'itadori', n:'Итадори',        ri:2, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:3, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
-  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:140, spd:2,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синее притяжение, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с) • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'}
+  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:175, spd:2,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синее притяжение, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с) • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'}
 ];
 
 const GOJO_ABILITIES = [
@@ -1485,19 +1485,19 @@ function attackItadori(t, tg) {
 
 function attackGojo(t, tg) {
   dmgE(tg, t.dmg, 0);
-  bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:18, maxL:1, l:1, c:'#fff', fill:'#fff'});
+  bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:18, maxL:.5, l:.5, c:'#fff', fill:'#fff'});
 }
 
 function useGojoAbility(t, tg, ability) {
   const dx = tg.x - t.x, dy = tg.y - t.y, len = Math.hypot(dx, dy) || 1;
   if (ability.pierce) {
-    bt.cutscene = {time:0, duration:1};
+    bt.cutscene = {time:0, duration:.5};
     bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
   } else {
     const offset = ability.k === 'red' ? -6 : ability.k === 'blue' ? 6 : 0;
     bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, range:t.specialRp});
   }
-  bt.ef.push({x:t.x, y:t.y, r:20, maxL:1, l:1, c:ability.color});
+  bt.ef.push({x:t.x, y:t.y, r:20, maxL:.5, l:.5, c:ability.color});
 }
 
 function movePierceProjectile(p, dt) {
@@ -1515,7 +1515,7 @@ function movePierceProjectile(p, dt) {
     if (Math.hypot(e.x - cx, e.y - cy) <= (e.bs ? 26 : 20) + (p.radius || 8)) {
       p.hitIds.push(e);
       dmgE(e, e.hp + 1, true);
-      bt.ef.push({type:'fist', x:e.x, y:e.y, r:22, maxL:1, l:1, c:p.cl});
+      bt.ef.push({type:'fist', x:e.x, y:e.y, r:22, maxL:.5, l:.5, c:p.cl});
     }
   });
   const maxDist = p.maxDist || Math.hypot(LW, LH) * 2;
@@ -1689,10 +1689,10 @@ function hit(p) {
     if (ability.pull) {
       const ox = p.ox !== undefined ? p.ox : p.x, oy = p.oy !== undefined ? p.oy : p.y;
       pullToward(p.tg, ox, oy, ability.pull);
-      bt.ef.push({type:'gojoPull', x1:ox, y1:oy, x2:tx, y2:ty, maxL:1, l:1, c:ability.color});
+      bt.ef.push({type:'gojoPull', x1:ox, y1:oy, x2:tx, y2:ty, maxL:.5, l:.5, c:ability.color});
     }
     dmgE(p.tg, d, 0);
-    bt.ef.push({type:'fist', x:tx, y:ty, r:ability.pull ? 22 : 18, maxL:1, l:1, c:ability.color});
+    bt.ef.push({type:'fist', x:tx, y:ty, r:ability.pull ? 22 : 18, maxL:.5, l:.5, c:ability.color});
     return;
   }
   if (p.id === 'nobara') {
