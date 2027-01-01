@@ -1250,16 +1250,12 @@ const STORY_LOCATIONS = [
 
 const STORY_MOBS = [
   {k:'curse', n:'Проклятие', hp:1, spd:1, ar:0, rg:0, color:'#f43f5e', body:'#1e1b4b', stroke:'#f472b6', eye:'#fde047'},
-  {k:'runner', n:'Бегун', hp:.75, spd:1.35, ar:0, rg:0, color:'#fb7185', body:'#3b1220', stroke:'#fda4af', eye:'#fff7ae'},
-  {k:'tank', n:'Танк', hp:1.55, spd:.72, ar:.15, rg:0, color:'#a78bfa', body:'#2e1065', stroke:'#c4b5fd', eye:'#f0abfc'},
-  {k:'regen', n:'Регенератор', hp:1.1, spd:.9, ar:0, rg:5, color:'#4ade80', body:'#14532d', stroke:'#86efac', eye:'#fde047'}
+  {k:'runner', n:'Бегун', hp:.75, spd:1.35, ar:0, rg:0, color:'#fb7185', body:'#3b1220', stroke:'#fda4af', eye:'#fff7ae'}
 ];
 
 const STORY_FISH_MOBS = [
   {k:'curse', n:'Рыба', hp:1, spd:1, ar:0, rg:0, color:'#38bdf8', body:'#0c4a6e', stroke:'#7dd3fc', eye:'#f0f9ff'},
-  {k:'runner', n:'Быстрая рыба', hp:.75, spd:1.35, ar:0, rg:0, color:'#67e8f9', body:'#164e63', stroke:'#a5f3fc', eye:'#fef08a'},
-  {k:'tank', n:'Акула', hp:1.55, spd:.72, ar:.15, rg:0, color:'#818cf8', body:'#1e1b4b', stroke:'#c7d2fe', eye:'#f0abfc'},
-  {k:'regen', n:'Скат', hp:1.1, spd:.9, ar:0, rg:5, color:'#4ade80', body:'#14532d', stroke:'#86efac', eye:'#fde047'}
+  {k:'runner', n:'Быстрая рыба', hp:.75, spd:1.35, ar:0, rg:0, color:'#67e8f9', body:'#164e63', stroke:'#a5f3fc', eye:'#fef08a'}
 ];
 
 const STORY_BOSSES = {
@@ -1323,9 +1319,9 @@ function completeStoryStage(stage) {
 function qStory(w) {
   const s = storyStage(w), fish = !!STORY_LOCATIONS[s.loc].fish, pool = fish ? STORY_FISH_MOBS : STORY_MOBS;
   for (let i = 0; i < s.count; i++) {
-    const m = s.easy ? pool[0] : s.mild ? pool[(w + i) % 2] : pool[(w + i) % pool.length];
+    const m = pool[i % 2];
     const hp = Math.round((45 + w * 20) * s.hp * m.hp * STORY_DIFFICULTY);
-    bt.sq.push({hp, mh:hp, spd:(38 + Math.min(w * 2, 30)) * s.spd * m.spd, rw:8 + w, ar:Math.min(.6, s.ar + m.ar), rg:s.rg + m.rg, bs:false, kind:m.k, name:m.n, color:m.color, body:m.body, stroke:m.stroke, eye:m.eye, fish});
+    bt.sq.push({hp, mh:hp, spd:40 * m.spd, rw:8 + w, ar:Math.min(.6, s.ar + m.ar), rg:s.rg + m.rg, bs:false, kind:m.k, name:m.n, color:m.color, body:m.body, stroke:m.stroke, eye:m.eye, fish});
   }
   if (s.boss) {
     const b = STORY_BOSSES[s.boss], hp = Math.round((220 + w * 55) * b.hp * STORY_DIFFICULTY);
