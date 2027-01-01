@@ -1131,9 +1131,11 @@ const tgP = () => {
   document.getElementById('b-ps').textContent = bt.ps ? 'Старт' : 'Пауза';
 };
 
+const STORY_DIFFICULTY = 0.9;
+
 const STORY_LOCATIONS = [
   {n:'Техникум • Битва с первым держателем', bg1:'#171223', bg2:'#100e1b', bg3:'#1d1530', path:'#3b2b55'},
-  {n:'Сатозакура • Школа Махито', bg1:'#101c2b', bg2:'#0b1622', bg3:'#182b3a', path:'#274b63'},
+  {n:'Поле цветов', bg1:'#162b1d', bg2:'#101f16', bg3:'#263d24', path:'#4d6b3a', flowers:true},
   {n:'Остров', bg1:'#211827', bg2:'#160f1d', bg3:'#302033', path:'#5b3564'},
   {n:'Финальная арена', bg1:'#251222', bg2:'#180b18', bg3:'#3a1730', path:'#6b2854'}
 ];
@@ -1163,7 +1165,7 @@ const STORY_STAGES = [
   {loc:1,count:9,hp:1.4,spd:1.05,ar:.05,rg:0,boss:null,mild:true},
   {loc:1,count:10,hp:1.45,spd:1.1,ar:.1,rg:2,boss:null,mild:true},
   {loc:1,count:11,hp:1.5,spd:1.15,ar:.1,rg:2,boss:null,mild:true},
-  {loc:1,count:14,hp:1.95,spd:1.15,ar:.3,rg:8,boss:'bossMahito'},
+  {loc:1,count:14,hp:1.95,spd:1.15,ar:.3,rg:8,boss:'hanami'},
   {loc:2,count:15,hp:2,spd:1.34,ar:.25,rg:6,boss:null},
   {loc:2,count:16,hp:2.08,spd:1.38,ar:.3,rg:8,boss:null},
   {loc:2,count:17,hp:2.16,spd:1.42,ar:.35,rg:8,boss:null},
@@ -1207,11 +1209,11 @@ function qStory(w) {
   const s = storyStage(w);
   for (let i = 0; i < s.count; i++) {
     const m = s.easy ? STORY_MOBS[0] : s.mild ? STORY_MOBS[(w + i) % 2] : STORY_MOBS[(w + i) % STORY_MOBS.length];
-    const hp = Math.round((45 + w * 20) * s.hp * m.hp);
+    const hp = Math.round((45 + w * 20) * s.hp * m.hp * STORY_DIFFICULTY);
     bt.sq.push({hp, mh:hp, spd:(38 + Math.min(w * 2, 30)) * s.spd * m.spd, rw:8 + w, ar:Math.min(.6, s.ar + m.ar), rg:s.rg + m.rg, bs:false, kind:m.k, name:m.n, color:m.color, body:m.body, stroke:m.stroke, eye:m.eye});
   }
   if (s.boss) {
-    const b = STORY_BOSSES[s.boss], hp = Math.round((220 + w * 55) * b.hp);
+    const b = STORY_BOSSES[s.boss], hp = Math.round((220 + w * 55) * b.hp * STORY_DIFFICULTY);
     bt.sq.push({hp, mh:hp, spd:24 * b.spd, rw:50 + w * 5, ar:b.ar, rg:b.rg + s.rg, bs:true, kind:s.boss, name:b.n, color:b.color, body:b.body, stroke:b.stroke, eye:b.eye});
   }
 }
@@ -1656,6 +1658,18 @@ function drawMap() {
         ctx.restore();
       }
     }
+  }
+  if (loc && loc.flowers) {
+    ctx.save();
+    for (let i = 0; i < 18; i++) {
+      const x = OX + 12 + (i * 37) % (LW - 24);
+      const y = OY + 12 + (i * 53) % (LH - 24);
+      ctx.fillStyle = i % 3 === 0 ? '#f9a8d4' : i % 3 === 1 ? '#fde047' : '#f8fafc';
+      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.arc(x + 2, y + 2, 1.2, 0, 7); ctx.fill();
+    }
+    ctx.restore();
   }
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
