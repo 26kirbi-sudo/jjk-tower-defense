@@ -1112,6 +1112,7 @@ function dmgE(e, d, ig) {
 function updShikigami(dt) {
   for (let i = bt.hd.length - 1; i >= 0; i--) {
     const h = bt.hd[i];
+    if (h.stun > 0) { h.stun = Math.max(0, h.stun - dt); continue; }
     if (h.hitCd > 0) h.hitCd -= dt;
     if (h.atkCd > 0) h.atkCd -= dt;
 
@@ -1618,6 +1619,52 @@ function updateGojoSpecial(t, dt) {
   if (fired && bt.st === t) renderInspectorHtml();
 }
 
+function updateBossAbility(e, dt) {
+  if (!e.bs) return;
+  if (e.kind === 'whiteHolder') {
+    if (e.shotTm === undefined) e.shotTm = 3;
+    e.shotTm -= dt;
+    if (e.shotTm > 0) return;
+    const target = bt.tw.slice().sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
+    if (!target) { e.shotTm = 1; return; }
+    bt.pr.push({x:e.x, y:e.y, tg:target, dmg:0, id:'bossShot', cl:e.color || '#e2e8f0'});
+    e.shotTm = 4;
+    return;
+  }
+  if (e.kind === 'hanami') {
+    if (e.healTm === undefined) e.healTm = 5;
+    e.healTm -= dt;
+    if (e.healTm > 0) return;
+    const healed = Math.min(300, e.mh - e.hp);
+    if (healed > 0) {
+      e.hp += healed;
+      bt.ef.push({type:'damage', x:e.x, y:e.y - 20, text:'+' + Math.round(healed), maxL:.55, l:.55, c:'#4ade80'});
+    }
+    e.healTm = 5;
+    return;
+  }
+  if (e.kind !== 'dagon') return;
+  if (e.spawnTm === undefined) e.spawnTm = 5;
+  if (e.waveTm === undefined) e.waveTm = 8;
+  e.spawnTm -= dt;
+  e.waveTm -= dt;
+  if (e.spawnTm <= 0) {
+    const minions = bt.em.filter(f => f.follow === e).length;
+    for (let i = 0; i < Math.min(2, 4 - minions); i++) {
+      const a = i * Math.PI + tm;
+      bt.em.push({x:e.x + Math.cos(a) * 20, y:e.y + Math.sin(a) * 20, hp:20, mh:20, spd:45, rw:0, ar:0, rg:0, poison:0, bs:false, kind:'curse', name:'Рыбёшка', color:'#67e8f9', body:'#164e63', stroke:'#a5f3fc', eye:'#fef08a', fish:true, follow:e, wi:1, sl:0, st:0});
+    }
+    bt.ef.push({type:'flow', x:e.x, y:e.y, r:30, maxL:.5, l:.5, c:'#38bdf8'});
+    e.spawnTm = 5;
+  }
+  if (e.waveTm <= 0) {
+    bt.tw.forEach(t => { t.stun = Math.max(t.stun || 0, .5); });
+    bt.hd.forEach(h => { h.stun = Math.max(h.stun || 0, .5); });
+    bt.ef.push({type:'flow', x:e.x, y:e.y, r:140, maxL:.5, l:.5, c:'#dc2626'});
+    e.waveTm = 8;
+  }
+}
+
 function upd(dt) {
   if (bt.sq.length) {
     bt.stm -= dt;
@@ -1644,6 +1691,19 @@ function upd(dt) {
     if (e.sl > 0) e.sl -= dt;
     if (e.gojoSlow > 0) e.gojoSlow -= dt;
     if (e.st > 0) { e.st -= dt; continue; }
+    updateBossAbility(e, dt);
+    if (e.follow) {
+      if (!bt.em.includes(e.follow)) e.follow = null;
+      else {
+        const dx = e.follow.x - e.x, dy = e.follow.y - e.y, ds = Math.hypot(dx, dy) || 1;
+        if (ds > 24) {
+          const sp = e.spd * (e.gojoSlow > 0 ? .6 : e.sl > 0 ? .65 : 1);
+          e.x += (dx / ds) * sp * dt;
+          e.y += (dy / ds) * sp * dt;
+        }
+        continue;
+      }
+    }
     const wp = PT[e.wi], tg = cc(wp.c, wp.r), dx = tg.x - e.x, dy = tg.y - e.y, ds = Math.hypot(dx, dy);
     const sp = e.spd * (e.gojoSlow > 0 ? .6 : e.sl > 0 ? .65 : 1);
     if (ds <= sp * dt) {
@@ -1671,6 +1731,7 @@ function upd(dt) {
 
   bt.tw.forEach(t => {
     if (t.fl > 0) t.fl = Math.max(0, t.fl - dt);
+    if (t.stun > 0) { t.stun = Math.max(0, t.stun - dt); return; }
     if (t.sp.id === 'gojo') updateGojoSpecial(t, dt);
     if (t.sp.id === 'megumi') {
       if (bt.em.length > 0 || bt.sq.length > 0) {
@@ -1714,6 +1775,19 @@ function upd(dt) {
 
   for (let i = bt.pr.length - 1; i >= 0; i--) {
     const p = bt.pr[i];
+    if (p.id === 'bossShot') {
+      if (!bt.tw.includes(p.tg)) { bt.pr.splice(i, 1); continue; }
+      const dx = p.tg.x - p.x, dy = p.tg.y - p.y, ds = Math.hypot(dx, dy);
+      if (ds <= 240 * dt) {
+        p.tg.stun = Math.max(p.tg.stun || 0, 1);
+        bt.ef.push({type:'fist', x:p.tg.x, y:p.tg.y, r:16, maxL:.5, l:.5, c:p.cl});
+        bt.pr.splice(i, 1);
+      } else {
+        p.x += (dx / ds) * 240 * dt;
+        p.y += (dy / ds) * 240 * dt;
+      }
+      continue;
+    }
     if (p.pierce) {
       if (!movePierceProjectile(p, dt)) bt.pr.splice(i, 1);
       continue;
@@ -2153,6 +2227,12 @@ function drw() {
       ctx.setLineDash([5, 5]);
       ctx.lineDashOffset = -tm * 10;
       ctx.beginPath(); ctx.arc(t.x, t.y, t.rp, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    if (t.stun > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(t.x, t.y, 20 + Math.sin(tm * 8) * 2, 0, 7); ctx.stroke();
       ctx.restore();
     }
     drawTok(t, t.x, t.y);
