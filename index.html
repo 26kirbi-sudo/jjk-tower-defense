@@ -216,13 +216,13 @@ const CH = [
   {id:'nobara',  n:'Нобара',         ri:1, cost:75,  dmg:46,  spd:1.45, rng:2.6,  rl:'Дальний бой',    ds:'Гвозди и Резонанс — полностью игнорирует броню',            pc:'#7dd3fc', ab:'Резонанс: игнорирует 100% брони'},
   {id:'itadori', n:'Итадори',        ri:2, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:3, cost:150, dmg:95,  spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
-  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синее притяжение, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с) • Ур.5 фиолетовый шар (12с): летит вперед и пробивает всех'}
+  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синее притяжение, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с) • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'}
 ];
 
 const GOJO_ABILITIES = [
   {minLv:1, k:'red', name:'Красный выстрел', color:'#ef4444', cd:8},
   {minLv:3, k:'blue', name:'Синее притяжение', color:'#38bdf8', stun:0.6, pull:36, cd:10},
-  {minLv:5, k:'purple', name:'Фиолетовый шар', color:'#a855f7', pierce:true, cd:12}
+  {minLv:5, k:'purple', name:'Фиолетовый шар', color:'#a855f7', pierce:true, cd:12, radius:20}
 ];
 
 const getGojoAbilities = lv => GOJO_ABILITIES.filter(a => lv >= a.minLv);
@@ -1037,7 +1037,7 @@ function stB() {
     mw: st.md === 'normal' ? 10 : st.md === 'boss' ? 6 : 999,
     sp: 1, ps: 0, sc: st.sq[0], st: null,
     tw: [], em: [], pr: [], ef: [], dl: [], hd: [],
-    sq: [], stm: 0, wc: 0, ov: 0, cutscene: null, gojoCutsceneSeen: false
+    sq: [], stm: 0, wc: 0, ov: 0, cutscene: null
   };
   uiAcc = 0;
   document.getElementById('b-ml').textContent = {normal:'Обычный', endless:'Бесконечный', boss:'Босс-раш'}[st.md];
@@ -1126,10 +1126,6 @@ const upT = () => {
   if (t.sp.id === 'megumi' && t.sumTm) {
     const unlocked = SHIKI.find(s => s.lv === t.lv);
     if (unlocked) t.sumTm[unlocked.k] = 0.15;
-  }
-  if (t.sp.id === 'gojo' && t.lv >= 5 && !bt.gojoCutsceneSeen) {
-    bt.gojoCutsceneSeen = true;
-    bt.cutscene = {time:0, duration:1.8};
   }
   bUi();
 };
@@ -1259,7 +1255,8 @@ function attackGojo(t, tg) {
 function useGojoAbility(t, tg, ability) {
   const dx = tg.x - t.x, dy = tg.y - t.y, len = Math.hypot(dx, dy) || 1;
   if (ability.pierce) {
-    bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
+    bt.cutscene = {time:0, duration:1.8};
+    bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
   } else {
     const offset = ability.k === 'red' ? -6 : ability.k === 'blue' ? 6 : 0;
     bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k});
@@ -1279,7 +1276,7 @@ function movePierceProjectile(p, dt) {
     const wx = e.x - ox, wy = e.y - oy;
     const q = Math.max(0, Math.min(1, (wx * vx + wy * vy) / len2));
     const cx = ox + vx * q, cy = oy + vy * q;
-    if (Math.hypot(e.x - cx, e.y - cy) <= (e.bs ? 26 : 20) + 8) {
+    if (Math.hypot(e.x - cx, e.y - cy) <= (e.bs ? 26 : 20) + (p.radius || 8)) {
       p.hitIds.push(e);
       dmgE(e, e.hp + 1, true);
       bt.ef.push({type:'fist', x:e.x, y:e.y, r:22, maxL:.3, l:.3, c:p.cl});
@@ -1517,7 +1514,7 @@ function drawMap() {
 
 function drawProjectile(p) {
   const ang = p.pierce ? Math.atan2(p.dirY, p.dirX) : Math.atan2(p.tg.y - p.y, p.tg.x - p.x);
-  const size = p.id === 'gojo' ? (p.kind === 'purple' ? 10 : p.kind === 'blue' ? 6 : 5) : p.id === 'nobara' ? 3.5 : 4;
+  const size = p.id === 'gojo' ? (p.kind === 'purple' ? (p.radius || 10) : p.kind === 'blue' ? 6 : 5) : p.id === 'nobara' ? 3.5 : 4;
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(ang);
@@ -1715,9 +1712,9 @@ function drawGojoCutscene(c) {
     ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 6; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 20;
     ctx.beginPath(); ctx.moveTo(ballX - 34, orbY); ctx.lineTo(ballX - 10, orbY); ctx.stroke();
     ctx.fillStyle = '#a855f7';
-    ctx.beginPath(); ctx.arc(ballX, orbY, 12, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ballX, orbY, 20, 0, 7); ctx.fill();
     ctx.fillStyle = '#f3e8ff'; ctx.shadowBlur = 0;
-    ctx.beginPath(); ctx.arc(ballX, orbY, 4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ballX, orbY, 7, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1; ctx.shadowBlur = 0;
   ctx.fillStyle = '#f8fafc'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
