@@ -1,0 +1,22 @@
+{
+  "name": "jjk-tower-defense",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JJK tower defense for PC and Android",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare:android": "node scripts/prepare-capacitor.js",
+    "add:android": "npm run prepare:android && cap add android",
+    "sync:android": "npm run prepare:android && cap sync android",
+    "open:android": "npm run prepare:android && cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "electron": "^45.8.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2"
+  }
+}
