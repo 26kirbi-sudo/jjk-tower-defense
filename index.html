@@ -788,6 +788,22 @@ function drawCurse(e, x, y) {
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
   }
+  if (e.kind === 'whiteHolder') {
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(0, -2, 2.8, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-7, -7); ctx.lineTo(-3, -4);
+    ctx.moveTo(7, -7); ctx.lineTo(3, -4);
+    ctx.moveTo(-8, 5); ctx.lineTo(-3, 3);
+    ctx.moveTo(8, 5); ctx.lineTo(3, 3);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = bodyColor;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
   ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.4; ctx.stroke();
@@ -1128,6 +1144,7 @@ const STORY_MOBS = [
 
 const STORY_BOSSES = {
   kikyo:{n:'Кикё • Первый держатель пальца', hp:1.8, spd:.85, ar:.25, rg:4, color:'#38bdf8', body:'#0c4a6e', stroke:'#7dd3fc', eye:'#f0f9ff'},
+  whiteHolder:{n:'Белый держатель пальца', hp:2, spd:1, ar:.3, rg:6, color:'#e2e8f0', body:'#f8fafc', stroke:'#0f172a', eye:'#0f172a'},
   hanami:{n:'Ханами', hp:2.2, spd:1.1, ar:.35, rg:8, color:'#f472b6', body:'#500f2a', stroke:'#fbcfe8', eye:'#fef08a'},
   sukuna:{n:'Сукуна', hp:3, spd:1.25, ar:.45, rg:12, color:'#ef4444', body:'#450a0a', stroke:'#fca5a5', eye:'#fef08a'}
 };
@@ -1137,7 +1154,7 @@ const STORY_STAGES = [
   {loc:0,count:6,hp:1.08,spd:1.04,ar:0,rg:0,boss:null},
   {loc:0,count:7,hp:1.16,spd:1.08,ar:.05,rg:0,boss:null},
   {loc:0,count:8,hp:1.24,spd:1.12,ar:.05,rg:2,boss:null},
-  {loc:0,count:10,hp:1.45,spd:1.05,ar:.15,rg:4,boss:'kikyo'},
+  {loc:0,count:10,hp:1.45,spd:1.05,ar:.15,rg:4,boss:'whiteHolder'},
   {loc:1,count:11,hp:1.5,spd:1.18,ar:.1,rg:2,boss:null},
   {loc:1,count:12,hp:1.58,spd:1.22,ar:.15,rg:4,boss:null},
   {loc:1,count:13,hp:1.66,spd:1.26,ar:.2,rg:4,boss:null},
@@ -1365,8 +1382,12 @@ function lp(now) {
     }
   }
   drw();
-  if (!bt.ov) aid = requestAnimationFrame(lp);
-  else aid = null;
+  if (bt.ov) {
+    aid = null;
+    if (bt.autoMenu) exB();
+    return;
+  }
+  aid = requestAnimationFrame(lp);
 }
 
 function attackItadori(t, tg) {
@@ -1547,7 +1568,10 @@ function upd(dt) {
       bt.wc = 0;
       st.tal += st.md === 'story' ? 15 + bt.wv * 2 : st.md === 'boss' ? 30 : st.md === 'endless' ? 20 : 15;
       if (bt.wv >= bt.mw || bt.storySingle) {
-        if (st.md === 'story') completeStoryStage(bt.wv);
+        if (st.md === 'story') {
+          completeStoryStage(bt.wv);
+          bt.autoMenu = true;
+        }
         const bn = st.md === 'story' ? 200 : st.md === 'boss' ? 120 : 60;
         st.tal += bn;
         bt.ov = 1;
