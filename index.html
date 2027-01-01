@@ -216,13 +216,13 @@ const CH = [
   {id:'nobara',  n:'Нобара',         ri:1, cost:75,  dmg:46,  spd:1.45, rng:2.6,  rl:'Дальний бой',    ds:'Гвозди и Резонанс — полностью игнорирует броню',            pc:'#7dd3fc', ab:'Резонанс: игнорирует 100% брони'},
   {id:'itadori', n:'Итадори',        ri:2, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:3, cost:150, dmg:95,  spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
-  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:1.4,  rl:'Ближний бой',    ds:'Кулаки: красный с 1 ур., синий с 3 ур., фиолетовый с 5 ур.', pc:'#c084fc', ab:'1 ур. красный удар • 3 ур. синий удар+стан • 5 ур. фиолетовый удар по площади+стан'}
+  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:3.4,  rl:'Дальний бой',    ds:'Энергетические снаряды: красный — выстрел, синий — притяжение, фиолетовый — взрыв зоны', pc:'#c084fc', ab:'1 ур. красный выстрел • 3 ур. синее притяжение+стан • 5 ур. фиолетовый взрыв по площади+стан'}
 ];
 
 const GOJO_ABILITIES = [
-  {minLv:1, name:'Красный удар', color:'#ef4444'},
-  {minLv:3, name:'Синий удар', color:'#38bdf8', stun:0.6},
-  {minLv:5, name:'Фиолетовый удар', color:'#a855f7', stun:0.65, aoe:65}
+  {minLv:1, name:'Красный выстрел', color:'#ef4444'},
+  {minLv:3, name:'Синее притяжение', color:'#38bdf8', stun:0.6, pull:36},
+  {minLv:5, name:'Фиолетовый взрыв', color:'#a855f7', stun:0.65, aoe:65}
 ];
 
 const getGojoAbility = lv => lv >= 5 ? GOJO_ABILITIES[2] : lv >= 3 ? GOJO_ABILITIES[1] : GOJO_ABILITIES[0];
@@ -879,6 +879,14 @@ function pushBack(e, dist) {
   }
 }
 
+function pullToward(e, x, y, dist) {
+  const dx = x - e.x, dy = y - e.y, ds = Math.hypot(dx, dy);
+  if (!ds) return;
+  const pull = Math.min(dist * (e.bs ? .45 : 1), ds);
+  e.x += (dx / ds) * pull;
+  e.y += (dy / ds) * pull;
+}
+
 function applyStun(e, dur) {
   const eff = e.bs ? dur * 0.45 : dur;
   if (eff > e.st) e.st = eff;
@@ -1220,24 +1228,8 @@ function attackItadori(t, tg) {
 
 function attackGojo(t, tg) {
   const ability = getGojoAbility(t.lv);
-  if (ability.aoe) {
-    bt.em.slice().forEach(e => {
-      if (Math.hypot(e.x - tg.x, e.y - tg.y) <= ability.aoe) {
-        e.sl = Math.max(e.sl, 1.2);
-        applyStun(e, ability.stun);
-        dmgE(e, t.dmg, 0);
-      }
-    });
-    bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:30, maxL:.35, l:.35, c:ability.color});
-    bt.ef.push({x:tg.x, y:tg.y, r:ability.aoe, maxL:.35, l:.35, c:ability.color});
-  } else {
-    dmgE(tg, t.dmg, 0);
-    if (ability.stun) {
-      tg.sl = Math.max(tg.sl, 1.5);
-      applyStun(tg, ability.stun);
-    }
-    bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:ability.stun ? 22 : 18, maxL:ability.stun ? .3 : .25, l:ability.stun ? .3 : .25, c:ability.color});
-  }
+  bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y});
+  bt.ef.push({x:t.x, y:t.y, r:20, maxL:.2, l:.2, c:ability.color});
 }
 
 function upd(dt) {
@@ -1363,14 +1355,30 @@ function upd(dt) {
 function hit(p) {
   let d = p.dmg;
   if (p.id === 'gojo') {
-    bt.em.slice().forEach(e => {
-      if (Math.hypot(e.x - p.tg.x, e.y - p.tg.y) <= 65) {
-        e.sl = Math.max(e.sl, 1.2);
-        applyStun(e, 0.65);
-        dmgE(e, d, 0);
-      }
-    });
-    bt.ef.push({x:p.tg.x, y:p.tg.y, r:65, maxL:.35, l:.35, c:'#a855f7'});
+    const ability = getGojoAbility(p.lv || 1);
+    if (ability.aoe) {
+      bt.em.slice().forEach(e => {
+        if (Math.hypot(e.x - p.tg.x, e.y - p.tg.y) <= ability.aoe) {
+          e.sl = Math.max(e.sl, 1.2);
+          applyStun(e, ability.stun);
+          dmgE(e, d, 0);
+        }
+      });
+      bt.ef.push({type:'gojoAOE', x:p.tg.x, y:p.tg.y, r:ability.aoe, maxL:.35, l:.35, c:ability.color});
+      return;
+    }
+    const tx = p.tg.x, ty = p.tg.y;
+    if (ability.stun) {
+      p.tg.sl = Math.max(p.tg.sl, 1.5);
+      applyStun(p.tg, ability.stun);
+    }
+    if (ability.pull) {
+      const ox = p.ox !== undefined ? p.ox : p.x, oy = p.oy !== undefined ? p.oy : p.y;
+      pullToward(p.tg, ox, oy, ability.pull);
+      bt.ef.push({type:'gojoPull', x1:ox, y1:oy, x2:tx, y2:ty, maxL:.3, l:.3, c:ability.color});
+    }
+    dmgE(p.tg, d, 0);
+    bt.ef.push({type:'fist', x:tx, y:ty, r:ability.pull ? 22 : 18, maxL:ability.pull ? .3 : .25, l:ability.pull ? .3 : .25, c:ability.color});
     return;
   }
   if (p.id === 'nobara') {
@@ -1442,7 +1450,7 @@ function drawMap() {
 
 function drawProjectile(p) {
   const ang = Math.atan2(p.tg.y - p.y, p.tg.x - p.x);
-  const size = p.id === 'gojo' ? 6 : p.id === 'nobara' ? 3.5 : 4;
+  const size = p.id === 'gojo' ? (p.lv >= 5 ? 8 : p.lv >= 3 ? 6 : 5) : p.id === 'nobara' ? 3.5 : 4;
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(ang);
@@ -1462,8 +1470,12 @@ function drawProjectile(p) {
   } else {
     ctx.beginPath(); ctx.arc(0, 0, size, 0, 7); ctx.fill();
     if (p.id === 'gojo') {
-      ctx.strokeStyle = '#f3e8ff'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = p.cl; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(0, 0, size + 3 + Math.sin(tm * 12), 0, 7); ctx.stroke();
+      if (p.lv >= 3) {
+        ctx.globalAlpha = .45;
+        ctx.beginPath(); ctx.arc(0, 0, size + 7 + Math.sin(tm * 9), 0, 7); ctx.stroke();
+      }
     }
   }
   ctx.restore();
@@ -1528,6 +1540,20 @@ function drawEffect(f) {
     }
     ctx.beginPath(); ctx.roundRect(-9, -1, 4, 6, 2); ctx.fill(); ctx.stroke();
     ctx.restore();
+  } else if (f.type === 'gojoPull') {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.shadowColor = color; ctx.shadowBlur = 12;
+    ctx.setLineDash([5, 4]); ctx.lineDashOffset = -pr * 20;
+    ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(f.x2, f.y2, 3 + pr * 4, 0, 7); ctx.fill();
+  } else if (f.type === 'gojoAOE') {
+    const cr = f.r * (.35 + pr * .65);
+    ctx.fillStyle = color; ctx.globalAlpha *= .18;
+    ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.fill();
+    ctx.globalAlpha = Math.max(0, 1 - pr * .85);
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.shadowColor = color; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#f3e8ff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(f.x, f.y, cr * .72, 0, 7); ctx.stroke();
   } else if (f.type === 'flow') {
     const cr = f.r * (.6 + pr * .8);
     const fc = f.c || '#38bdf8';
