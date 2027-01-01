@@ -60,16 +60,21 @@ body{margin:0;background:#0f172a;color:#111827;display:flex;justify-content:cent
 .sl:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;transition:.2s;border-radius:50%}
 input:checked+.sl{background:#1a56db}
 input:checked+.sl:before{transform:translateX(18px)}
-.bt{background:#14111f;padding:10px 12px;color:#fff}
+.bt{background:linear-gradient(180deg,#171221,#100d18);padding:12px;color:#fff}
 .bb{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.cb{background:#2e2640;color:#fff;border:0;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.cb{background:#2e2640;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .15s,background .15s}
 canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:block;cursor:pointer;border:1px solid rgba(255,255,255,.1)}
-.bst{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px 4px;border-bottom:1px solid #e2e8f0}
-.bst small{display:block;font-size:10px;color:#64748b}
-.bst b{font-size:15px}
-.dp{flex:1;min-width:120px;padding:8px 10px;border-radius:99px;border:2px solid transparent;background:#1a56db;color:#fff;font-weight:600;font-size:12px;cursor:pointer}
-.dp.sel{border-color:#fbbf24;background:#1e3a8a}
-.ins{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-top:8px}
+.bst{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px 4px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.bst small{display:block;font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.bst b{font-size:16px}
+.bst>div{padding:2px 4px;border-right:1px solid #e2e8f0}
+.bst>div:last-child{border-right:0}
+.dp{flex:1 1 45%;min-width:0;padding:10px;border-radius:12px;border:2px solid transparent;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;font-weight:600;font-size:12px;cursor:pointer;box-shadow:0 3px 8px rgba(30,64,175,.25);transition:transform .15s,background .15s}
+.dp.sel{border-color:#fbbf24;background:linear-gradient(135deg,#312e81,#1e3a8a);box-shadow:0 0 0 2px rgba(251,191,36,.18)}
+.ins{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 4px 12px rgba(15,23,42,.06)}
+#s-bt .out{border-radius:12px;padding:10px;font-weight:600}
+#s-bt .btn.c{border-radius:12px}
+.dp:active,.cb:active,#s-bt .out:active{transform:scale(.98)}
 .tst{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:99px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:99}
 .tst.sh{opacity:1}
 </style>
@@ -165,7 +170,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div><small>Талисманы</small><b style="color:#d97706" id="b-tl">1000</b></div>
   </div>
   <div class="cnt">
-    <div id="dp-b" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+    <div id="dp-b" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
     <div id="ins" class="ins"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
       <span style="font-size:13px;font-weight:600">Авто-старт волн</span>
@@ -1357,10 +1362,6 @@ function drw() {
     drawTok(t, t.x, t.y);
     let lb = t.sp.n;
     if (t.fl > 0) lb = '⚡' + t.sp.n;
-    else if (t.sp.id === 'megumi') {
-      const top = SHIKI[Math.min(t.lv, SHIKI.length) - 1];
-      lb = `${t.sp.n} • ${top.n}`;
-    }
     ctx.font = '700 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'rgba(15,23,42,.9)'; ctx.lineWidth = 2.5;
