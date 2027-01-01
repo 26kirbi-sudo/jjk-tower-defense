@@ -1220,6 +1220,16 @@ function upd(dt) {
   for (let i = bt.em.length - 1; i >= 0; i--) {
     const e = bt.em[i];
     if (e.rg && e.hp < e.mh) e.hp = Math.min(e.mh, e.hp + e.rg * dt);
+    if (e.poison > 0) {
+      e.poison -= dt;
+      e.poisonTick = (e.poisonTick || .5) - dt;
+      if (e.poisonTick <= 0) {
+        e.poisonTick = .5;
+        dmgE(e, e.poisonDmg, true);
+        bt.ef.push({type:'poison', x:e.x, y:e.y, r:12, maxL:.3, l:.3, c:'#4ade80'});
+        if (!bt.em.includes(e)) continue;
+      }
+    }
     if (e.sl > 0) e.sl -= dt;
     if (e.st > 0) { e.st -= dt; continue; }
     const wp = PT[e.wi], tg = cc(wp.c, wp.r), dx = tg.x - e.x, dy = tg.y - e.y, ds = Math.hypot(dx, dy);
@@ -1329,6 +1339,12 @@ function hit(p) {
     bt.ef.push({x:p.tg.x, y:p.tg.y, r:65, maxL:.35, l:.35, c:'#a855f7'});
     return;
   }
+  if (p.id === 'nobara') {
+    p.tg.poison = Math.max(p.tg.poison || 0, 3);
+    p.tg.poisonDmg = Math.max(p.tg.poisonDmg || 0, Math.max(1, Math.round(p.dmg * .12)));
+    p.tg.poisonTick = Math.min(p.tg.poisonTick || .5, .5);
+    bt.ef.push({type:'poison', x:p.tg.x, y:p.tg.y, r:14, maxL:.35, l:.35, c:'#4ade80'});
+  }
   dmgE(p.tg, d, p.id === 'nobara');
 }
 
@@ -1405,7 +1421,10 @@ function drawProjectile(p) {
   ctx.shadowColor = p.cl; ctx.shadowBlur = p.id === 'gojo' ? 16 : 10;
   ctx.fillStyle = p.cl;
   if (p.id === 'nobara') {
-    ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -2.5); ctx.lineTo(-5, 2.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(-6, -1.2, 10, 2.4, 1); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, -1.2); ctx.lineTo(8, 0); ctx.lineTo(4, 1.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-8, -2.5, 2, 5, 1); ctx.fill(); ctx.stroke();
   } else {
     ctx.beginPath(); ctx.arc(0, 0, size, 0, 7); ctx.fill();
     if (p.id === 'gojo') {
@@ -1481,6 +1500,15 @@ function drawEffect(f) {
     ctx.fillStyle = 'rgba(56,189,248,.12)'; ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.fill();
     ctx.strokeStyle = fc; ctx.lineWidth = 2; ctx.shadowColor = fc; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.stroke();
+  } else if (f.type === 'poison') {
+    const cr = f.r * (.5 + pr * .7);
+    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const a = k * 2.1 + pr * 2;
+      ctx.fillStyle = '#86efac';
+      ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * cr * .6, f.y + Math.sin(a) * cr * .6, 1.5, 0, 7); ctx.fill();
+    }
   } else if (f.type === 'diverge') {
     const cr = 7 + pr * f.r;
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
@@ -1574,6 +1602,11 @@ function drw() {
     hpG.addColorStop(1, e.bs ? '#e9d5ff' : '#6ee7b7');
     ctx.fillStyle = hpG;
     ctx.beginPath(); ctx.roundRect(hx, hy, w * Math.max(0, e.hp / e.mh), 4, 2); ctx.fill();
+    if (e.poison > 0) {
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+      ctx.beginPath(); ctx.arc(e.x, e.y, (e.bs ? 18 : 13) + Math.sin(tm * 6), 0, 7); ctx.stroke();
+      ctx.setLineDash([]);
+    }
   });
 
   bt.pr.forEach(drawProjectile);
