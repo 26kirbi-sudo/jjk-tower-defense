@@ -1011,7 +1011,7 @@ function bUi(force) {
 
 function lp(now) {
   if (!bt) return;
-  const dt = Math.min((now - lt) / 1000, .1);
+  const dt = Math.max(0, Math.min((now - lt) / 1000, .1));
   lt = now;
   if (!bt.ps && !bt.ov) {
     const step = dt * bt.sp;
@@ -1207,9 +1207,9 @@ function drawMap() {
   ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
   ctx.setLineDash([]);
   for (let i = 0; i < 5; i++) {
-    const seg = Math.floor((tm * 2 + i * 1.7) % (PT.length - 1));
+    const seg = Math.floor(((tm * 2 + i * 1.7) % (PT.length - 1) + PT.length - 1) % (PT.length - 1));
     const a = cc(PT[seg].c, PT[seg].r), b = cc(PT[seg + 1].c, PT[seg + 1].r);
-    const q = (tm * .55 + i * .19) % 1;
+    const q = ((tm * .55 + i * .19) % 1 + 1) % 1;
     const x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q;
     ctx.fillStyle = 'rgba(216,180,254,.65)';
     ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 8;
