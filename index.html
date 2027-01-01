@@ -390,14 +390,14 @@ function drawTok(t, x, y) {
     const flowR = 19 + Math.sin(tm * 18) * 2;
     ctx.save();
     ctx.globalAlpha = .18;
-    ctx.fillStyle = '#ef4444';
-    ctx.shadowColor = '#ef4444';
+    ctx.fillStyle = '#38bdf8';
+    ctx.shadowColor = '#38bdf8';
     ctx.shadowBlur = 16;
     ctx.beginPath(); ctx.arc(0, 0, flowR, 0, 7); ctx.fill();
     ctx.restore();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(0, 0, flowR, 0, 7); ctx.stroke();
-    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1;
+    ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(0, 0, flowR * .75, 0, 7); ctx.stroke();
   }
   const gm = {
@@ -1195,12 +1195,11 @@ function lp(now) {
 
 function attackItadori(t, tg) {
   const baseDmg = t.fl > 0 ? Math.round(t.dmg * 1.35) : t.dmg;
-  bt.ef.push({type:'punch', x1:t.x, y1:t.y-8, x2:tg.x, y2:tg.y, maxL:.18, l:.18});
   if (Math.random() < getBfChance(t) / 100) {
     dmgE(tg, Math.round(baseDmg * 2.5), 0);
     t.fl = 4.0;
     bt.ef.push({x:tg.x, y:tg.y, r:30, maxL:.5, l:.5, type:'bf'});
-    bt.ef.push({type:'flow', x:t.x, y:t.y, r:24, maxL:.5, l:.5});
+    bt.ef.push({type:'flow', x:t.x, y:t.y, r:24, maxL:.5, l:.5, c:'#38bdf8'});
     if (bt.st === t) renderInspectorHtml();
   } else {
     dmgE(tg, Math.round(baseDmg * 0.75), 0);
@@ -1277,7 +1276,7 @@ function upd(dt) {
     if (d.tm <= 0) {
       if (bt.em.includes(d.tg)) {
         dmgE(d.tg, d.dmg, 0);
-        bt.ef.push({x:d.tg.x, y:d.tg.y, r:22, maxL:.3, l:.3, type:'fist'});
+        bt.ef.push({x:d.tg.x, y:d.tg.y, r:22, maxL:.3, l:.3, type:'fist', c:'#38bdf8'});
       }
       bt.dl.splice(i, 1);
     }
@@ -1460,21 +1459,27 @@ function drawEffect(f) {
       ctx.lineTo(f.x + Math.cos(a) * cr * 1.25, f.y + Math.sin(a) * cr * 1.25); ctx.stroke();
     }
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.x, f.y, cr * .18, 0, 7); ctx.fill();
-  } else if (f.type === 'punch') {
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
-    ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
-    ctx.fillStyle = '#09090b'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(f.x2, f.y2, 4 + pr * 6, 0, 7); ctx.fill(); ctx.stroke();
   } else if (f.type === 'fist') {
+    const fc = f.c || '#38bdf8';
     const cr = 5 + pr * f.r;
-    ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(f.x, f.y, cr * .55, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12;
+    ctx.strokeStyle = fc; ctx.lineWidth = 2; ctx.shadowColor = fc; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.x, f.y, 2 + pr * 2, 0, 7); ctx.fill();
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    const s = .8 + pr * .4;
+    ctx.scale(s, s);
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = fc; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(-7, -5, 14, 10, 3); ctx.fill(); ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath(); ctx.arc(-4.5 + k * 3, -5, 1.5, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.roundRect(-9, -1, 4, 6, 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
   } else if (f.type === 'flow') {
     const cr = f.r * (.6 + pr * .8);
-    ctx.fillStyle = 'rgba(239,68,68,.12)'; ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12;
+    const fc = f.c || '#38bdf8';
+    ctx.fillStyle = 'rgba(56,189,248,.12)'; ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.fill();
+    ctx.strokeStyle = fc; ctx.lineWidth = 2; ctx.shadowColor = fc; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(f.x, f.y, cr, 0, 7); ctx.stroke();
   } else if (f.type === 'diverge') {
     const cr = 7 + pr * f.r;
