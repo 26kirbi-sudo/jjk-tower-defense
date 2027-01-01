@@ -263,23 +263,61 @@ let st = {
 
 const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Босс-раш'};
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
+const LOCAL_SAVE_KEY = 'jjk-local-save-v1';
 const loadStoryProgress = () => {
   try {
     if (typeof localStorage === 'undefined') return;
-    const saved = JSON.parse(localStorage.getItem(STORY_PROGRESS_KEY) || 'null');
-    if (!saved || !Number.isInteger(saved.unlocked)) return;
-    st.storyUnlocked = Math.max(1, Math.min(15, saved.unlocked));
-    st.storyCompleted = saved.completed && typeof saved.completed === 'object' ? saved.completed : {};
-    st.storyStage = Math.max(1, Math.min(st.storyUnlocked, Number.isInteger(saved.stage) ? saved.stage : 1));
+    const saved = JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY) || localStorage.getItem(STORY_PROGRESS_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return;
+    if (Number.isInteger(saved.unlocked)) {
+      st.storyUnlocked = Math.max(1, Math.min(15, saved.unlocked));
+      st.storyCompleted = saved.completed && typeof saved.completed === 'object' ? saved.completed : {};
+      st.storyStage = Math.max(1, Math.min(st.storyUnlocked, Number.isInteger(saved.stage) ? saved.stage : 1));
+    }
+    if (saved.own && typeof saved.own === 'object' && st.own && typeof st.own === 'object') {
+      Object.keys(st.own).forEach(id => {
+        if (!Object.prototype.hasOwnProperty.call(saved.own, id)) return;
+        const count = saved.own[id];
+        if (Number.isFinite(count)) st.own[id] = Math.max(0, Math.floor(count));
+      });
+    }
+    if (st.own && !Object.values(st.own).some(v => v > 0)) st.own.student = 1;
+    if (Array.isArray(saved.sq) && Array.isArray(st.sq)) {
+      const ids = Object.keys(st.own);
+      const savedSq = saved.sq.filter((id, i) => ids.includes(id) && st.own[id] > 0 && saved.sq.indexOf(id) === i).slice(0, 4);
+      if (savedSq.length) st.sq = savedSq;
+    }
+    if (Array.isArray(st.sq)) {
+      st.sq = st.sq.filter(id => st.own && st.own[id] > 0);
+      if (!st.sq.length && st.own) {
+        const firstOwned = Object.keys(st.own).find(id => st.own[id] > 0);
+        if (firstOwned) st.sq = [firstOwned];
+      }
+    }
+    if (Number.isFinite(saved.tal)) st.tal = Math.max(0, Math.floor(saved.tal));
+    if (saved.as && typeof saved.as === 'object' && st.as && typeof st.as === 'object') {
+      Object.keys(saved.as).forEach(k => {
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && typeof saved.as[k] === 'boolean') st.as[k] = saved.as[k];
+      });
+    }
   } catch (e) {}
 };
 const saveStoryProgress = () => {
   try {
     if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(STORY_PROGRESS_KEY, JSON.stringify({unlocked:st.storyUnlocked, completed:st.storyCompleted, stage:st.storyStage}));
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({
+      unlocked:st.storyUnlocked,
+      completed:st.storyCompleted,
+      stage:st.storyStage,
+      own:st.own,
+      sq:st.sq,
+      tal:st.tal,
+      as:st.as
+    }));
   } catch (e) {}
 };
 loadStoryProgress();
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', saveStoryProgress);
 
 const tst = m => {
   const t = document.getElementById('tst');
@@ -314,6 +352,7 @@ const tgSq = id => {
     if (st.sq.length >= 4) return tst('Максимум 4 мага!');
     st.sq.push(id);
   }
+  if (typeof saveStoryProgress === 'function') saveStoryProgress();
   ui();
 };
 
@@ -336,6 +375,7 @@ function roll() {
     if (st.sq.length < 4 && !st.sq.includes(d.id)) st.sq.push(d.id);
     tst(`Призван: ${d.n}!`);
   }
+  if (typeof saveStoryProgress === 'function') saveStoryProgress();
   ui();
 }
 
@@ -379,7 +419,7 @@ function ui() {
     </div>`;
   }).join('');
 
-  document.getElementById('as-l').innerHTML = RAR.map(r => `<div class="sw-r"><div><b style="font-size:12px">${r.n}</b> <small style="color:#64748b">(+${r.r})</small></div><label class="sw"><input type="checkbox" ${st.as[r.k] ? 'checked' : ''} onchange="st.as['${r.k}']=this.checked"><span class="sl"></span></label></div>`).join('');
+  document.getElementById('as-l').innerHTML = RAR.map(r => `<div class="sw-r"><div><b style="font-size:12px">${r.n}</b> <small style="color:#64748b">(+${r.r})</small></div><label class="sw"><input type="checkbox" ${st.as[r.k] ? 'checked' : ''} onchange="st.as['${r.k}']=this.checked;if(typeof saveStoryProgress==='function')saveStoryProgress()"><span class="sl"></span></label></div>`).join('');
   document.getElementById('gp-l').innerHTML = CH.map(c => {
     const r = RAR[c.ri];
     return `<div class="cc" style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><div class="av" style="width:42px;height:42px">${svg(c.id)}</div><div><b style="font-size:13px">${c.n}</b><br><span class="rp ${r.c}">${r.n}</span></div></div><b>${r.p}%</b></div>`;
@@ -1835,6 +1875,7 @@ function upd(dt) {
         return;
       }
       st.tal += st.md === 'story' ? 15 + bt.wv * 2 : st.md === 'boss' ? 30 : st.md === 'endless' ? 20 : 15;
+      if (typeof saveStoryProgress === 'function') saveStoryProgress();
       if (bt.wv >= bt.mw || bt.storySingle) {
         if (st.md === 'story') {
           completeStoryStage(bt.wv);
@@ -1842,6 +1883,7 @@ function upd(dt) {
         }
         const bn = st.md === 'story' ? 200 : st.md === 'boss' ? 120 : 60;
         st.tal += bn;
+        if (typeof saveStoryProgress === 'function') saveStoryProgress();
         bt.ov = 1;
         bUi();
         const msg = st.md === 'story' ? (bt.wv === 15 ? 'Стори пройден!' : `Этап ${bt.wv} пройден!`) : 'Победа!';
