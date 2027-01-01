@@ -216,7 +216,7 @@ const CH = [
   {id:'nobara',  n:'Нобара',         ri:1, cost:75,  dmg:46,  spd:1.45, rng:2.6,  rl:'Дальний бой',    ds:'Гвозди и Резонанс — полностью игнорирует броню',            pc:'#7dd3fc', ab:'Резонанс: игнорирует 100% брони'},
   {id:'itadori', n:'Итадори',        ri:2, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:3, cost:150, dmg:95,  spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
-  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:3.6,  rl:'Спец. уровень',  ds:'Пурпурный: огромный урон по площади и оглушение',           pc:'#c084fc', ab:'Пурпурный: урон по площади + стан'}
+  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:155, spd:1.1,  rng:1.4,  rl:'Ближний бой',    ds:'Кулаки: красный с 1 ур., синий с 3 ур., фиолетовый с 5 ур.', pc:'#c084fc', ab:'1 ур. красный удар • 3 ур. синий удар+стан • 5 ур. фиолетовый удар по площади+стан'}
 ];
 
 let st = {
@@ -1207,6 +1207,28 @@ function attackItadori(t, tg) {
   }
 }
 
+function attackGojo(t, tg) {
+  if (t.lv >= 5) {
+    bt.em.slice().forEach(e => {
+      if (Math.hypot(e.x - tg.x, e.y - tg.y) <= 65) {
+        e.sl = Math.max(e.sl, 1.2);
+        applyStun(e, 0.65);
+        dmgE(e, t.dmg, 0);
+      }
+    });
+    bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:30, maxL:.35, l:.35, c:'#a855f7'});
+    bt.ef.push({x:tg.x, y:tg.y, r:65, maxL:.35, l:.35, c:'#a855f7'});
+  } else if (t.lv >= 3) {
+    dmgE(tg, t.dmg, 0);
+    tg.sl = Math.max(tg.sl, 1.5);
+    applyStun(tg, 0.6);
+    bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:22, maxL:.3, l:.3, c:'#38bdf8'});
+  } else {
+    dmgE(tg, t.dmg, 0);
+    bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:18, maxL:.25, l:.25, c:'#ef4444'});
+  }
+}
+
 function upd(dt) {
   if (bt.sq.length) {
     bt.stm -= dt;
@@ -1275,6 +1297,7 @@ function upd(dt) {
       if (tg) {
         t.tm = t.cd;
         if (t.sp.id === 'itadori') attackItadori(t, tg);
+        else if (t.sp.id === 'gojo') attackGojo(t, tg);
         else bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:t.sp.pc});
       }
     }
