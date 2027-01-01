@@ -112,7 +112,22 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
   <div class="cnt">
     <div style="display:flex;gap:8px">
       <button class="out" onclick="go('s-in')">Отряд</button>
-      <button class="btn c" style="flex:1.4;margin:0" onclick="stB()">Начать бой</button>
+      <button class="btn c" style="flex:1.4;margin:0" onclick="st.md === 'story' ? go('s-story') : stB()">Начать бой</button>
+    </div>
+  </div>
+</div>
+
+<div id="s-story" class="scr">
+  <div class="hdr">
+    <div class="nav"><button class="bk" onclick="go('s-md')">← К режимам</button><h3 style="margin:0">Стори • Выбор этапа</h3></div>
+    <span class="bg" id="story-progress">Пройдено: 0/15</span>
+    <p class="desc" style="margin:0">Выбери открытый этап. Следующий этап откроется после победы.</p>
+  </div>
+  <div class="cnt">
+    <div id="story-stages" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="out" onclick="go('s-in')">Отряд</button>
+      <button class="btn c" style="flex:1.4;margin:0" onclick="stB()">Начать этап</button>
     </div>
   </div>
 </div>
@@ -233,10 +248,31 @@ let st = {
   own: {student:1, nobara:1, itadori:1, megumi:1, gojo:1},
   sq: ['itadori', 'nobara', 'megumi', 'gojo'],
   md: 'story',
+  storyUnlocked: 1,
+  storyCompleted: {},
+  storyStage: 1,
   as: {}
 };
 
 const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Босс-раш'};
+const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
+const loadStoryProgress = () => {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const saved = JSON.parse(localStorage.getItem(STORY_PROGRESS_KEY) || 'null');
+    if (!saved || !Number.isInteger(saved.unlocked)) return;
+    st.storyUnlocked = Math.max(1, Math.min(15, saved.unlocked));
+    st.storyCompleted = saved.completed && typeof saved.completed === 'object' ? saved.completed : {};
+    st.storyStage = Math.max(1, Math.min(st.storyUnlocked, Number.isInteger(saved.stage) ? saved.stage : 1));
+  } catch (e) {}
+};
+const saveStoryProgress = () => {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(STORY_PROGRESS_KEY, JSON.stringify({unlocked:st.storyUnlocked, completed:st.storyCompleted, stage:st.storyStage}));
+  } catch (e) {}
+};
+loadStoryProgress();
 
 const tst = m => {
   const t = document.getElementById('tst');
@@ -258,6 +294,7 @@ const sMd = m => {
   document.querySelectorAll('.md').forEach(c => c.classList.remove('sel'));
   document.getElementById('md-' + m).classList.add('sel');
   ui();
+  if (m === 'story') go('s-story');
 };
 
 const tgSq = id => {
@@ -335,6 +372,7 @@ function ui() {
     const r = RAR[c.ri];
     return `<div class="cc" style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><div class="av" style="width:42px;height:42px">${svg(c.id)}</div><div><b style="font-size:13px">${c.n}</b><br><span class="rp ${r.c}">${r.n}</span></div></div><b>${r.p}%</b></div>`;
   }).join('');
+  renderStoryStages();
 }
 
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
@@ -1037,9 +1075,11 @@ function updShikigami(dt) {
 function stB() {
   if (aid) cancelAnimationFrame(aid);
   resizeCv();
+  const storyStart = st.md === 'story' ? st.storyStage : 1;
   bt = {
-    en: 400, lv: 20, wv: 1,
+    en: 400, lv: 20, wv: storyStart,
     mw: st.md === 'story' ? 15 : st.md === 'boss' ? 6 : 999,
+    storySingle: st.md === 'story',
     sp: 1, ps: 0, sc: st.sq[0], st: null,
     tw: [], em: [], pr: [], ef: [], dl: [], hd: [],
     sq: [], stm: 0, wc: 0, ov: 0, cutscene: null
@@ -1048,7 +1088,7 @@ function stB() {
   document.getElementById('b-ml').textContent = MODE_NAMES[st.md];
   document.getElementById('b-sp').textContent = 'x1';
   document.getElementById('b-ps').textContent = 'Пауза';
-  qW(1);
+  qW(bt.wv);
   _insKey = ''; _dkKey = '';
   go('s-bt');
   bUi(true);
@@ -1059,7 +1099,7 @@ function stB() {
 const exB = () => {
   if (aid) cancelAnimationFrame(aid);
   bt = null;
-  go('s-m');
+  go(st.md === 'story' ? 's-story' : 's-m');
 };
 const tgS = () => {
   if (!bt) return;
@@ -1113,6 +1153,35 @@ const STORY_STAGES = [
 const storyStage = w => STORY_STAGES[Math.max(0, Math.min(STORY_STAGES.length - 1, w - 1))];
 const storyLocation = w => STORY_LOCATIONS[storyStage(w).loc];
 
+function renderStoryStages() {
+  const box = document.getElementById('story-stages');
+  if (!box) return;
+  box.innerHTML = STORY_STAGES.map((s, i) => {
+    const n = i + 1, locked = n > st.storyUnlocked, done = !!st.storyCompleted[n], selected = st.storyStage === n;
+    const status = locked ? '🔒 Заблокирован' : done ? '✓ Пройден' : s.boss ? `Босс: ${STORY_BOSSES[s.boss].n}` : 'Открыт';
+    const cls = locked ? 'lk' : selected ? 'in' : 'out';
+    const action = locked ? 'disabled' : `onclick="selectStoryStage(${n})"`;
+    return `<button class="bsq ${cls}" ${action} style="text-align:left"><b>${n}. ${STORY_LOCATIONS[s.loc].n}</b><br><small>${status}</small></button>`;
+  }).join('');
+  const done = STORY_STAGES.filter((s, i) => st.storyCompleted[i + 1]).length;
+  document.getElementById('story-progress').textContent = `Пройдено: ${done}/15 • Открыто до ${st.storyUnlocked}`;
+}
+
+function selectStoryStage(n) {
+  if (!Number.isInteger(n) || n < 1 || n > 15 || n > st.storyUnlocked) return tst('Этап заблокирован!');
+  st.storyStage = n;
+  saveStoryProgress();
+  renderStoryStages();
+}
+
+function completeStoryStage(stage) {
+  st.storyCompleted[stage] = true;
+  st.storyUnlocked = Math.max(st.storyUnlocked, Math.min(15, stage + 1));
+  st.storyStage = Math.max(st.storyStage, Math.min(15, stage + 1));
+  saveStoryProgress();
+  renderStoryStages();
+}
+
 function qStory(w) {
   const s = storyStage(w);
   for (let i = 0; i < s.count; i++) {
@@ -1137,7 +1206,7 @@ function qW(w) {
 }
 
 const nxW = () => {
-  if (bt && !bt.ov && !bt.sq.length && !bt.em.length && bt.wv < bt.mw) {
+  if (bt && !bt.ov && !bt.storySingle && !bt.sq.length && !bt.em.length && bt.wv < bt.mw) {
     bt.wv++; qW(bt.wv); bUi();
   }
 };
@@ -1262,8 +1331,10 @@ function bUi(force) {
   document.getElementById('b-wv-label').textContent = st.md === 'story' ? 'Этап' : 'Волна';
   document.getElementById('b-wv').textContent = st.md === 'endless' ? bt.wv + '/∞' : bt.wv + '/' + bt.mw;
   document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : MODE_NAMES[st.md];
-  document.getElementById('aw-label').textContent = st.md === 'story' ? 'Авто-старт этапов' : 'Авто-старт волн';
+  document.getElementById('aw-label').textContent = st.md === 'story' ? 'Одиночный этап' : 'Авто-старт волн';
+  document.getElementById('aw').disabled = st.md === 'story';
   document.getElementById('b-next').textContent = st.md === 'story' ? 'След. этап' : 'След. волна';
+  document.getElementById('b-next').disabled = st.md === 'story';
   document.getElementById('b-tl').textContent = st.tal;
   const dk = bt.sc + '|' + st.sq.join(',');
   if (force || dk !== _dkKey) {
@@ -1474,14 +1545,16 @@ function upd(dt) {
     if (bt.wc >= 1.2) {
       bt.wc = 0;
       st.tal += st.md === 'story' ? 15 + bt.wv * 2 : st.md === 'boss' ? 30 : st.md === 'endless' ? 20 : 15;
-      if (bt.wv >= bt.mw) {
+      if (bt.wv >= bt.mw || bt.storySingle) {
+        if (st.md === 'story') completeStoryStage(bt.wv);
         const bn = st.md === 'story' ? 200 : st.md === 'boss' ? 120 : 60;
         st.tal += bn;
         bt.ov = 1;
         bUi();
-        return tst(st.md === 'story' ? `Стори пройден! +${bn} талисм.` : `Победа! +${bn} талисм.`);
+        const msg = st.md === 'story' ? (bt.wv === 15 ? 'Стори пройден!' : `Этап ${bt.wv} пройден!`) : 'Победа!';
+        return tst(`${msg} +${bn} талисм.`);
       }
-      if (document.getElementById('aw').checked) {
+      if (!bt.storySingle && document.getElementById('aw').checked) {
         bt.wv++;
         qW(bt.wv);
       }
