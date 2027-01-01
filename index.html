@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>JJK: Оборона Завесы v14</title>
+<title>JJK: Оборона Завесы v15</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 button,.m-crd,.md,.sl,canvas{touch-action:manipulation}
@@ -87,6 +87,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <h1>Магическая Битва: Оборона Завесы</h1>
     <div class="bgs">
       <span class="bg bg-g">Талисманы: <span id="m-t">1000</span></span>
+      <span class="bg" style="background:rgba(168,85,247,.25);color:#e9d5ff">Кристаллы: <span id="m-c">0</span></span>
       <span class="bg">Маги: <span id="m-u">6</span>/6</span>
     </div>
     <p class="desc">Защитите барьер техникума от проклятий особого уровня.</p>
@@ -100,6 +101,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <button class="btn" onclick="go('s-md')"><span>Играть</span><small>Выбор режима обороны и выход в бой</small></button>
     <div class="m-crd" onclick="go('s-in')"><b>Инвентарь</b><span>Управление отрядом (<span id="i-c">4</span>/4) и характеристики</span></div>
     <div class="m-crd" onclick="go('s-ga')"><b>Гача</b><span>Призыв персонажей • <span id="g-t">1000</span> талисм.</span></div>
+    <div class="m-crd" onclick="go('s-awaken')"><b>Пробуждение Годжо</b><span>Кристаллы: <span id="m-aw-c">0</span> • Уровень: <span id="m-aw-lv">0</span>/5 • улучшения вне боя</span></div>
   </div>
 </div>
 
@@ -108,9 +110,10 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Выбор режима</h3></div>
     <div class="md sel" id="md-story" onclick="sMd('story')"><div class="md-h"><span>Стори</span><span class="tag">15 этапов</span></div><div style="font-size:12px;color:#d1d5db">Новые локации на 5, 10, 15 • разные мобы и боссы</div></div>
     <div class="md" id="md-endless" onclick="sMd('endless')"><div class="md-h"><span>Бесконечный</span><span class="tag">∞ волн</span></div><div style="font-size:12px;color:#d1d5db">Нарастающий натиск • +20 талисм./волна</div></div>
-    <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Пробуждение</span><span class="tag">6 рейдов</span></div><div style="font-size:12px;color:#d1d5db">Первый рейд: Годжо • +30/волна, +120 победа</div></div>
+    <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Пробуждение</span><span class="tag">20 волн</span></div><div style="font-size:12px;color:#d1d5db">Заснеженный лес • финал: Тоджи • +1 кристалл за победу</div></div>
   </div>
   <div class="cnt">
+    <button class="out" style="width:100%;margin-bottom:8px" onclick="go('s-awaken')">Пробуждение Годжо • <span id="md-aw-c">0</span> крист.</button>
     <div style="display:flex;gap:8px">
       <button class="out" onclick="go('s-in')">Отряд</button>
       <button class="btn c" style="flex:1.4;margin:0" onclick="st.md === 'story' ? go('s-story') : stB()">Начать бой</button>
@@ -162,6 +165,26 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div id="as-l"></div>
     <b style="font-size:13px;display:block;margin:10px 0 6px">Персонажи баннера</b>
     <div id="gp-l"></div>
+  </div>
+</div>
+
+<div id="s-awaken" class="scr">
+  <div class="hdr">
+    <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Пробуждение Годжо</h3></div>
+    <span class="bg" style="background:rgba(168,85,247,.25);color:#e9d5ff">Кристаллы: <span id="aw-c">0</span></span>
+    <p class="desc" style="margin:0">Постоянные улучшения вне боя. Одно пробуждение стоит 30 кристаллов; за победу в рейде дают 1 кристалл.</p>
+  </div>
+  <div class="cnt">
+    <div class="cc" style="background:#f5f3ff;border-color:#ddd6fe">
+      <div class="ct">
+        <div class="av" id="aw-avatar"></div>
+        <div><b id="aw-title">Годжо</b><br><span class="rp r-5">Пробуждение</span></div>
+      </div>
+      <div id="aw-stats" style="font-size:12px;color:#64748b;margin-bottom:10px"></div>
+      <button class="btn c" id="aw-button" style="margin:0" onclick="awakenGojo()">Пробудить Годжо — 30 кристаллов</button>
+      <p style="font-size:11px;color:#64748b;margin:10px 0 0">Каждый уровень даёт +10% урона Годжо. Максимум 5 уровней.</p>
+    </div>
+    <button class="out" style="width:100%;margin-top:10px" onclick="go('s-md')">К выбору режима</button>
   </div>
 </div>
 
@@ -252,6 +275,8 @@ const GOJO_SPECIAL_RANGE = 3.4;
 
 let st = {
   tal: 1000,
+  crystals: 0,
+  gojoAwakening: 0,
   own: {student:1, nobara:1, inumaki:1, itadori:1, megumi:1, gojo:1},
   sq: ['itadori', 'nobara', 'megumi', 'gojo'],
   md: 'story',
@@ -263,6 +288,10 @@ let st = {
 
 const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Пробуждение'};
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
+const GOJO_AWAKENING_COST = 30;
+const GOJO_AWAKENING_MAX = 5;
+const gojoAwakeningLevel = () => Number.isFinite(st.gojoAwakening) ? st.gojoAwakening : 0;
+const gojoDamage = base => Math.round(base * (1 + gojoAwakeningLevel() * .1));
 const LOCAL_SAVE_KEY = 'jjk-local-save-v1';
 const loadStoryProgress = () => {
   try {
@@ -295,6 +324,8 @@ const loadStoryProgress = () => {
       }
     }
     if (Number.isFinite(saved.tal)) st.tal = Math.max(0, Math.floor(saved.tal));
+    if (Number.isFinite(saved.crystals)) st.crystals = Math.max(0, Math.floor(saved.crystals));
+    if (Number.isFinite(saved.gojoAwakening)) st.gojoAwakening = Math.max(0, Math.min(GOJO_AWAKENING_MAX, Math.floor(saved.gojoAwakening)));
     if (saved.as && typeof saved.as === 'object' && st.as && typeof st.as === 'object') {
       Object.keys(saved.as).forEach(k => {
         if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && typeof saved.as[k] === 'boolean') st.as[k] = saved.as[k];
@@ -312,6 +343,8 @@ const saveStoryProgress = () => {
       own:st.own,
       sq:st.sq,
       tal:st.tal,
+      crystals:st.crystals || 0,
+      gojoAwakening:st.gojoAwakening || 0,
       as:st.as
     }));
   } catch (e) {}
@@ -325,6 +358,11 @@ const tst = m => {
   t.classList.add('sh');
   clearTimeout(t._tm);
   t._tm = setTimeout(() => t.classList.remove('sh'), 2000);
+};
+
+const setText = (id, value) => {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
 };
 
 const go = id => {
@@ -387,6 +425,37 @@ function renderShikiPills(lv) {
   }).join('')}</div>`;
 }
 
+function renderAwakening() {
+  const crystals = st.crystals || 0, level = gojoAwakeningLevel(), gojo = CH.find(c => c.id === 'gojo');
+  setText('m-c', crystals);
+  setText('m-aw-c', crystals);
+  setText('md-aw-c', crystals);
+  setText('aw-c', crystals);
+  setText('m-aw-lv', level);
+  setText('aw-title', `Годжо • Пробуждение ${level}/${GOJO_AWAKENING_MAX}`);
+  const avatar = document.getElementById('aw-avatar');
+  if (avatar) avatar.innerHTML = svg('gojo');
+  const stats = document.getElementById('aw-stats');
+  if (stats && gojo) stats.innerHTML = `Уровень: <b>${level}/${GOJO_AWAKENING_MAX}</b> • бонус +${level * 10}% урона<br>Текущий урон: <b>${gojoDamage(gojo.dmg)}</b> (базовый ${gojo.dmg})`;
+  const button = document.getElementById('aw-button');
+  if (button) {
+    button.disabled = level >= GOJO_AWAKENING_MAX;
+    button.textContent = level >= GOJO_AWAKENING_MAX ? 'Максимальное пробуждение' : `Пробудить Годжо — ${GOJO_AWAKENING_COST} кристаллов`;
+  }
+}
+
+function awakenGojo() {
+  if (!st.own || !st.own.gojo) return tst('Сначала получите Годжо!');
+  const level = gojoAwakeningLevel();
+  if (level >= GOJO_AWAKENING_MAX) return tst('Максимальное пробуждение Годжо!');
+  if ((st.crystals || 0) < GOJO_AWAKENING_COST) return tst(`Нужно ${GOJO_AWAKENING_COST} кристаллов!`);
+  st.crystals = (st.crystals || 0) - GOJO_AWAKENING_COST;
+  st.gojoAwakening = level + 1;
+  saveStoryProgress();
+  ui();
+  tst(`Пробуждение Годжо: уровень ${st.gojoAwakening}!`);
+}
+
 function ui() {
   document.getElementById('m-t').textContent =
   document.getElementById('g-t').textContent =
@@ -401,6 +470,7 @@ function ui() {
   document.getElementById('in-l').innerHTML = CH.map(c => {
     const cnt = st.own[c.id], ins = st.sq.includes(c.id), r = RAR[c.ri];
     const dmgLabel = c.id === 'megumi' ? 'Сила теней' : 'Урон';
+    const shownDmg = c.id === 'gojo' ? gojoDamage(c.dmg) : c.dmg;
     const spdLabel = c.id === 'megumi' ? 'Призыв: 4.5–8с' : 'Скор: ' + c.spd;
     return `<div class="cc" style="opacity:${cnt ? 1 : .6}">
       <div class="ct">
@@ -411,9 +481,10 @@ function ui() {
       ${c.id === 'megumi' ? renderShikiPills(5) : ''}
       <div class="cs">
         <span class="ch">Цена:${c.cost}</span>
-        <span class="ch">${dmgLabel}:${c.dmg}</span>
+        <span class="ch">${dmgLabel}:${shownDmg}</span>
         <span class="ch">${spdLabel}</span>
         <span class="ch">Макс.ур:${MAX_LV}</span>
+        ${c.id === 'gojo' ? `<span class="ch" style="background:#e9d5ff;color:#7e22ce">Пробуждение:${gojoAwakeningLevel()}/${GOJO_AWAKENING_MAX}</span>` : ''}
       </div>
       ${!cnt ? '<button class="bsq lk" disabled>Не открыт</button>' : ins ? `<button class="bsq in" onclick="tgSq('${c.id}')">Убрать из отряда</button>` : `<button class="bsq out" onclick="tgSq('${c.id}')">В отряд</button>`}
     </div>`;
@@ -425,6 +496,7 @@ function ui() {
     return `<div class="cc" style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><div class="av" style="width:42px;height:42px">${svg(c.id)}</div><div><b style="font-size:13px">${c.n}</b><br><span class="rp ${r.c}">${r.n}</span></div></div><b>${r.p}%</b></div>`;
   }).join('');
   renderStoryStages();
+  renderAwakening();
 }
 
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
@@ -962,6 +1034,34 @@ function drawGojoBossModel() {
   ctx.restore();
 }
 
+function drawTojiModel() {
+  ctx.save();
+  ctx.scale(1.08, 1.08);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-8,5); ctx.lineTo(-1,5); ctx.lineTo(-4,19); ctx.lineTo(-12,19); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1,5); ctx.lineTo(8,5); ctx.lineTo(12,19); ctx.lineTo(4,19); ctx.closePath(); ctx.fill(); ctx.stroke();
+  bossLimb([[-10,-4],[-18,3],[-16,13]], '#111827', 5, '#000');
+  bossLimb([[10,-4],[18,3],[16,13]], '#111827', 5, '#000');
+  ctx.fillStyle = '#fde68a';
+  ctx.beginPath(); ctx.arc(-16,14,3,0,7); ctx.arc(16,14,3,0,7); ctx.fill();
+  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(-12,-7); ctx.quadraticCurveTo(0,-12,12,-7); ctx.lineTo(9,9); ctx.lineTo(0,13); ctx.lineTo(-9,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath(); ctx.moveTo(-5,-8); ctx.lineTo(5,-8); ctx.lineTo(3,5); ctx.lineTo(0,9); ctx.lineTo(-3,5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.moveTo(-2,-7); ctx.lineTo(2,-7); ctx.lineTo(3,1); ctx.lineTo(0,6); ctx.lineTo(-3,1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(0,-17,7,8,0,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#111827';
+  ctx.beginPath(); ctx.moveTo(-8,-18); ctx.lineTo(-10,-27); ctx.lineTo(-4,-23); ctx.lineTo(-2,-31); ctx.lineTo(2,-24); ctx.lineTo(7,-29); ctx.lineTo(8,-18); ctx.quadraticCurveTo(0,-25,-8,-18); ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.ellipse(-3,-16,1.8,1.3,0,0,7); ctx.ellipse(3,-16,1.8,1.3,0,0,7); ctx.fill();
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = .8;
+  ctx.beginPath(); ctx.moveTo(-2,-11); ctx.lineTo(2,-11); ctx.stroke();
+  ctx.restore();
+}
+
 function drawCurse(e, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -993,6 +1093,11 @@ function drawCurse(e, x, y) {
   } else if (e.sl > 0) {
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (e.kind === 'toji') {
+    drawTojiModel();
+    ctx.restore();
+    return;
   }
   if (e.kind === 'gojo') {
     drawGojoBossModel();
@@ -1308,7 +1413,7 @@ function stB() {
   const storyStart = st.md === 'story' ? st.storyStage : 1;
   bt = {
     en: 400, lv: VEIL_MAX_HP, wv: storyStart,
-    mw: st.md === 'story' ? 15 : st.md === 'boss' ? 6 : 999,
+    mw: st.md === 'story' ? 15 : st.md === 'boss' ? 20 : 999,
     storySingle: st.md === 'story',
     stageWave: 1, stageWaves: st.md === 'story' ? storyWaves(storyStart) : 1,
     sp: 1, ps: 0, sc: st.sq[0], st: null,
@@ -1365,6 +1470,7 @@ const STORY_FISH_MOBS = [
 
 const STORY_BOSSES = {
   gojo:{n:'Годжо', hp:1.35, spd:1.05, ar:.3, rg:6, color:'#c084fc', body:'#1d4ed8', stroke:'#f3e8ff', eye:'#fef08a'},
+  toji:{n:'Тоджи', hp:2.2, spd:.9, ar:0, rg:8, color:'#f8fafc', body:'#111827', stroke:'#f43f5e', eye:'#ef4444'},
   kikyo:{n:'Кикё • Первый держатель пальца', hp:1.8, spd:.85, ar:.25, rg:4, color:'#38bdf8', body:'#0c4a6e', stroke:'#7dd3fc', eye:'#f0f9ff'},
   whiteHolder:{n:'Держатель пальца', hp:2, spd:1, ar:.3, rg:6, color:'#e2e8f0', body:'#f8fafc', stroke:'#0f172a', eye:'#0f172a'},
   bossMahito:{n:'Махито', hp:2.4, spd:1.15, ar:.4, rg:10, color:'#f43f5e', body:'#450a0a', stroke:'#fda4af', eye:'#fef08a'},
@@ -1388,6 +1494,37 @@ const STORY_STAGES = [
   {loc:2,count:12,hp:1.55,spd:1.42,ar:.35,rg:4,boss:null},
   {loc:2,count:13,hp:1.6,spd:1.46,ar:.35,rg:5,boss:null},
   {loc:2,count:16,hp:1.85,spd:1.3,ar:.45,rg:6,boss:'dagon'}
+];
+
+const AWAKENING_LOCATION = {n:'Заснеженный лес', bg1:'#f8fafc', bg2:'#e2e8f0', bg3:'#cbd5e1', path:'#a8a29e', snow:true};
+const AWAKENING_MOBS = {
+  curse:{k:'curse', n:'Проклятие', hp:1, spd:40, rg:0, color:'#f43f5e', body:'#1e1b4b', stroke:'#f472b6', eye:'#fde047'},
+  runner:{k:'runner', n:'Бегун', hp:.75, spd:54, rg:0, color:'#fb7185', body:'#3b1220', stroke:'#fda4af', eye:'#fff7ae'},
+  tank:{k:'tank', n:'Танк', hp:1.8, spd:30, rg:0, color:'#a855f7', body:'#3b0764', stroke:'#d8b4fe', eye:'#fef08a'},
+  regen:{k:'regen', n:'Регенератор', hp:.9, spd:36, rg:2, color:'#4ade80', body:'#14532d', stroke:'#86efac', eye:'#fef08a'},
+  spirit:{k:'spirit', n:'Снежный дух', hp:1.1, spd:44, rg:0, color:'#7dd3fc', body:'#e0f2fe', stroke:'#0284c7', eye:'#0c4a6e'}
+};
+const AWAKENING_WAVES = [
+  {mobs:{curse:3}},
+  {mobs:{curse:3,runner:2}},
+  {mobs:{spirit:4}},
+  {mobs:{curse:4,tank:1}},
+  {mobs:{curse:3,regen:2}},
+  {mobs:{runner:3,tank:2}},
+  {mobs:{curse:3,spirit:2,regen:2}},
+  {mobs:{tank:2,runner:4}},
+  {mobs:{regen:3,curse:4}},
+  {mobs:{curse:5,tank:2}},
+  {mobs:{spirit:5,runner:3}},
+  {mobs:{tank:3,curse:4}},
+  {mobs:{regen:3,runner:5}},
+  {mobs:{curse:7,tank:2}},
+  {mobs:{spirit:6,regen:3}},
+  {mobs:{tank:4,curse:5}},
+  {mobs:{regen:4,runner:6}},
+  {mobs:{curse:8,tank:3}},
+  {mobs:{spirit:5,runner:5,tank:2,regen:2}},
+  {mobs:{curse:5,runner:5,tank:2},boss:'toji'}
 ];
 
 const storyStage = w => STORY_STAGES[Math.max(0, Math.min(STORY_STAGES.length - 1, w - 1))];
@@ -1437,22 +1574,35 @@ function qStory(w, wave = 0, waves = 1) {
   }
 }
 
+function qAwakening(w) {
+  const config = AWAKENING_WAVES[Math.max(0, Math.min(AWAKENING_WAVES.length - 1, w - 1))];
+  Object.keys(config.mobs).forEach(key => {
+    const m = AWAKENING_MOBS[key], count = config.mobs[key];
+    for (let i = 0; i < count; i++) {
+      const hp = Math.round((40 + w * 10) * m.hp);
+      bt.sq.push({hp, mh:hp, spd:m.spd, rw:12 + Math.floor(w / 3), ar:0, rg:m.rg, bs:false, kind:m.k, name:m.n, color:m.color, body:m.body, stroke:m.stroke, eye:m.eye});
+    }
+  });
+  if (config.boss) {
+    const b = STORY_BOSSES[config.boss], hp = Math.round((200 + w * 60) * b.hp);
+    bt.sq.push({hp, mh:hp, spd:24 * b.spd, rw:100, ar:0, rg:b.rg, bs:true, kind:config.boss, name:b.n, color:b.color, body:b.body, stroke:b.stroke, eye:b.eye});
+  }
+}
+
 function qW(w) {
   if (st.md === 'story') { qStory(w); return; }
-  const bm = st.md === 'boss', cnt = bm ? (2 + Math.floor(w / 2)) : (5 + w * 2);
+  if (st.md === 'boss') { qAwakening(w); return; }
+  const cnt = 5 + w * 2;
   for (let i = 0; i < cnt; i++) {
-    const bs = bm || (w % 3 === 0 && i === cnt - 1);
-    const firstRaidGojo = bm && w === 1 && i === 0;
-    const b = firstRaidGojo ? STORY_BOSSES.gojo : null;
-    const hp = b ? Math.round((220 + w * 110) * b.hp) : bs ? (220 + w * 110) : (45 + w * 22);
+    const bs = w % 3 === 0 && i === cnt - 1;
+    const hp = bs ? (220 + w * 110) : (45 + w * 22);
     bt.sq.push({
       hp, mh:hp,
-      spd:b ? 24 * b.spd : bs ? 26 : (40 + Math.min(w * 2, 30)),
-      rw:b ? 50 + w * 5 : bs ? 35 : 12,
-      ar:b ? b.ar : bm ? .35 : 0,
-      rg:b ? b.rg : bm ? 6 : 0,
-      bs,
-      ...(b ? {kind:'gojo', name:b.n, color:b.color, body:b.body, stroke:b.stroke, eye:b.eye} : {})
+      spd:bs ? 26 : (40 + Math.min(w * 2, 30)),
+      rw:bs ? 35 : 12,
+      ar:0,
+      rg:0,
+      bs
     });
   }
 }
@@ -1464,7 +1614,7 @@ const nxW = () => {
 };
 
 function enemyName(e) {
-  return e.name || ({curse:'Проклятие', runner:'Бегун', tank:'Танк', regen:'Регенератор', gojo:'Годжо', whiteHolder:'Держатель пальца', hanami:'Ханами', dagon:'Дагон', kikyo:'Кикё', bossMahito:'Махито'}[e.kind] || (e.bs ? 'Босс' : 'Враг'));
+  return e.name || ({curse:'Проклятие', runner:'Бегун', tank:'Танк', regen:'Регенератор', spirit:'Снежный дух', gojo:'Годжо', toji:'Тоджи', whiteHolder:'Держатель пальца', hanami:'Ханами', dagon:'Дагон', kikyo:'Кикё', bossMahito:'Махито'}[e.kind] || (e.bs ? 'Босс' : 'Враг'));
 }
 
 cv.onclick = e => {
@@ -1487,7 +1637,7 @@ cv.onclick = e => {
   bt.en -= sp.cost;
   const p = cc(c, r);
   const nt = {
-    c, r, x:p.x, y:p.y, sp, lv:1, dmg:sp.dmg, rp:sp.rng * CL, cd:1 / sp.spd,
+    c, r, x:p.x, y:p.y, sp, lv:1, dmg:sp.id === 'gojo' ? gojoDamage(sp.dmg) : sp.dmg, rp:sp.rng * CL, cd:1 / sp.spd,
     tm: 0,
     specialTms: sp.id === 'gojo' ? {red:0, blue:0, purple:0} : null,
     specialRp: sp.id === 'gojo' ? GOJO_SPECIAL_RANGE * CL : 0,
@@ -1582,7 +1732,8 @@ function renderInspectorHtml(force) {
     if (!force && ik === _insKey) return;
     _insKey = ik;
     const dmgLabel = c.id === 'megumi' ? 'Сила теней' : 'Урон';
-    ins.innerHTML = `<b>${c.n}</b> <span class="ch">${dmgLabel} ${c.dmg}</span>${c.id === 'megumi' ? renderShikiPills(1) : ''}<div style="font-size:11px;color:#64748b;margin-top:4px">${c.rl} • ${c.ds}</div>`;
+    const shownDmg = c.id === 'gojo' ? gojoDamage(c.dmg) : c.dmg;
+    ins.innerHTML = `<b>${c.n}</b> <span class="ch">${dmgLabel} ${shownDmg}</span>${c.id === 'megumi' ? renderShikiPills(1) : ''}<div style="font-size:11px;color:#64748b;margin-top:4px">${c.rl} • ${c.ds}</div>`;
   }
 }
 
@@ -1590,9 +1741,9 @@ function bUi(force) {
   if (!bt) return;
   document.getElementById('b-en').textContent = bt.en;
   document.getElementById('b-lv').textContent = bt.lv;
-  document.getElementById('b-wv-label').textContent = st.md === 'story' ? `Этап ${bt.wv} • волна` : 'Волна';
+  document.getElementById('b-wv-label').textContent = st.md === 'story' ? `Этап ${bt.wv} • волна` : st.md === 'boss' ? 'Волна рейда' : 'Волна';
   document.getElementById('b-wv').textContent = st.md === 'story' ? `${bt.stageWave || 1}/${bt.stageWaves || 1}` : st.md === 'endless' ? bt.wv + '/∞' : bt.wv + '/' + bt.mw;
-  document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : MODE_NAMES[st.md];
+  document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : st.md === 'boss' ? `Пробуждение • ${AWAKENING_LOCATION.n}` : MODE_NAMES[st.md];
   document.getElementById('aw-label').textContent = st.md === 'story' ? 'Лёгкие волны этапа' : 'Авто-старт волн';
   document.getElementById('aw').disabled = st.md === 'story';
   document.getElementById('b-next').textContent = st.md === 'story' ? 'След. этап' : 'След. волна';
@@ -1755,6 +1906,7 @@ function updateBossAbility(e, dt) {
 }
 
 function upd(dt) {
+  if (bt.ov && bt.rewarded) return;
   if (bt.sq.length) {
     bt.stm -= dt;
     if (bt.stm <= 0) {
@@ -1917,11 +2069,16 @@ function upd(dt) {
         }
         const bn = st.md === 'story' ? 200 : st.md === 'boss' ? 120 : 60;
         st.tal += bn;
+        const crystalReward = st.md === 'boss' ? 1 : 0;
+        if (crystalReward) st.crystals = (st.crystals || 0) + crystalReward;
+        if (st.md === 'boss') bt.autoMenu = true;
         if (typeof saveStoryProgress === 'function') saveStoryProgress();
+        bt.rewarded = true;
         bt.ov = 1;
         bUi();
-        const msg = st.md === 'story' ? (bt.wv === 15 ? 'Стори пройден!' : `Этап ${bt.wv} пройден!`) : 'Победа!';
-        return tst(`${msg} +${bn} талисм.`);
+        const msg = st.md === 'story' ? (bt.wv === 15 ? 'Стори пройден!' : `Этап ${bt.wv} пройден!`) : st.md === 'boss' ? 'Рейд пройден!' : 'Победа!';
+        const crystalText = crystalReward ? ` +${crystalReward} кристалл` : '';
+        return tst(`${msg} +${bn} талисм.${crystalText}`);
       }
       if (!bt.storySingle && document.getElementById('aw').checked) {
         bt.wv++;
@@ -1983,9 +2140,24 @@ function drawLounger(x, y) {
   ctx.restore();
 }
 
+function drawSnowTree(x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#78716c'; ctx.fillRect(-3, 9, 6, 14);
+  const layers = [[-17,7,34,17],[-13,-2,26,17],[-9,-10,18,15]];
+  layers.forEach((l, i) => {
+    ctx.fillStyle = i % 2 ? '#166534' : '#15803d';
+    ctx.beginPath(); ctx.moveTo(0,l[1] - 12); ctx.lineTo(l[0],l[1] + l[3]); ctx.lineTo(-l[0],l[1] + l[3]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(248,250,252,.9)';
+    ctx.beginPath(); ctx.moveTo(0,l[1] - 12); ctx.lineTo(l[0] * .65,l[1] + l[3] * .45); ctx.lineTo(-l[0] * .65,l[1] + l[3] * .45); ctx.closePath(); ctx.fill();
+  });
+  ctx.restore();
+}
+
 function drawMap() {
-  const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : null;
-  const trail = !!(loc && loc.flowers), river = !!(loc && loc.river), beach = !!(loc && loc.beach);
+  const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : st.md === 'boss' && bt ? AWAKENING_LOCATION : null;
+  const trail = !!(loc && loc.flowers), river = !!(loc && loc.river), beach = !!(loc && loc.beach), snow = !!(loc && loc.snow);
   const bg = ctx.createLinearGradient(0, 0, LW, LH);
   bg.addColorStop(0, loc ? loc.bg1 : '#171223');
   bg.addColorStop(.55, loc ? loc.bg2 : '#100e1b');
@@ -1998,24 +2170,26 @@ function drawMap() {
       const tile = ctx.createLinearGradient(x, y, x + CL, y + CL);
       if (p) {
         if (beach) { tile.addColorStop(0, '#38bdf8'); tile.addColorStop(1, '#0ea5e9'); }
+        else if (snow) { tile.addColorStop(0, '#a8a29e'); tile.addColorStop(1, '#78716c'); }
         else { tile.addColorStop(0, '#2b2140'); tile.addColorStop(1, '#1d182d'); }
       } else {
         if (beach) {
           if (r >= 3) { tile.addColorStop(0, '#38bdf8'); tile.addColorStop(1, '#0ea5e9'); }
           else { tile.addColorStop(0, (c + r) % 2 ? '#f4d58d' : '#e9c46a'); tile.addColorStop(1, '#d9b36c'); }
         }
+        else if (snow) { tile.addColorStop(0, (c + r) % 2 ? '#f8fafc' : '#e2e8f0'); tile.addColorStop(1, '#cbd5e1'); }
         else { tile.addColorStop(0, (c + r) % 2 ? '#211a31' : '#251d36'); tile.addColorStop(1, '#171322'); }
       }
       ctx.fillStyle = tile;
       ctx.beginPath(); ctx.roundRect(x + 2, y + 2, 42, 42, 8); ctx.fill();
-      ctx.strokeStyle = beach ? (p ? 'rgba(224,242,254,.45)' : 'rgba(255,255,255,.22)') : p ? 'rgba(167,139,250,.28)' : 'rgba(196,181,253,.10)';
+      ctx.strokeStyle = beach ? (p ? 'rgba(224,242,254,.45)' : 'rgba(255,255,255,.22)') : snow ? (p ? 'rgba(255,255,255,.35)' : 'rgba(148,163,184,.25)') : p ? 'rgba(167,139,250,.28)' : 'rgba(196,181,253,.10)';
       ctx.lineWidth = 1; ctx.stroke();
       if (!p) {
         ctx.save();
         ctx.globalAlpha = .10 + .05 * Math.sin(tm * 2 + c * .7 + r);
-        ctx.fillStyle = beach ? '#fff7ed' : '#c4b5fd';
+        ctx.fillStyle = beach ? '#fff7ed' : snow ? '#fff' : '#c4b5fd';
         ctx.beginPath(); ctx.arc(x + 23, y + 23, 2.2, 0, 7); ctx.fill();
-        ctx.strokeStyle = beach ? 'rgba(255,255,255,.28)' : 'rgba(196,181,253,.16)';
+        ctx.strokeStyle = beach ? 'rgba(255,255,255,.28)' : snow ? 'rgba(255,255,255,.65)' : 'rgba(196,181,253,.16)';
         ctx.beginPath(); ctx.arc(x + 23, y + 23, 6 + Math.sin(tm + c + r), 0, 7); ctx.stroke();
         ctx.restore();
       }
@@ -2043,9 +2217,9 @@ function drawMap() {
   }
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = river ? 'rgba(244,213,141,.9)' : trail ? 'rgba(62,42,24,.45)' : 'rgba(88,28,135,.35)'; ctx.lineWidth = river ? 26 : trail ? 22 : 20;
+  ctx.strokeStyle = river ? 'rgba(244,213,141,.9)' : snow ? 'rgba(71,85,105,.35)' : trail ? 'rgba(62,42,24,.45)' : 'rgba(88,28,135,.35)'; ctx.lineWidth = river || snow ? 26 : trail ? 22 : 20;
   ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
-  ctx.strokeStyle = river ? '#38bdf8' : loc ? loc.path : '#3b2b55'; ctx.lineWidth = river ? 18 : trail ? 16 : 14;
+  ctx.strokeStyle = river ? '#38bdf8' : loc ? loc.path : '#3b2b55'; ctx.lineWidth = river ? 18 : snow ? 20 : trail ? 16 : 14;
   ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
   if (river) {
     ctx.strokeStyle = 'rgba(125,211,252,.55)'; ctx.lineWidth = 8;
@@ -2058,6 +2232,17 @@ function drawMap() {
       const q = (i * .41) % 1, x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q;
       ctx.strokeStyle = 'rgba(240,249,255,.65)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(x, y, 3 + i % 3, 0, Math.PI); ctx.stroke();
+    }
+  } else if (snow) {
+    for (let i = 0; i < 42; i++) {
+      const seg = i % (PT.length - 1), a = cc(PT[seg].c, PT[seg].r), b = cc(PT[seg + 1].c, PT[seg + 1].r);
+      const q = (i * .37) % 1, x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+      ctx.fillStyle = i % 2 ? 'rgba(228,228,231,.55)' : 'rgba(87,83,78,.35)';
+      ctx.fillRect(-5, -3, 10, 6);
+      ctx.restore();
     }
   } else if (!trail) {
     ctx.strokeStyle = 'rgba(196,181,253,.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -tm * 18;
@@ -2090,9 +2275,20 @@ function drawMap() {
     drawLounger(115,120);
     drawLounger(325,120);
   }
+  if (snow) {
+    const trees = [[18,105,.75],[398,105,.75],[25,225,.8],[395,225,.8],[105,100,.6],[315,115,.65],[105,220,.6],[320,220,.65],[45,25,.55],[375,25,.55],[205,25,.5],[205,235,.5]];
+    trees.forEach(t => drawSnowTree(t[0], t[1], t[2]));
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 73 + tm * 9) % LW, y = (i * 47 + tm * 14) % LH;
+      ctx.beginPath(); ctx.arc(x, y, 1 + i % 2, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
   const spawn = cc(PT[0].c, PT[0].r);
   ctx.save();
-  ctx.strokeStyle = 'rgba(244,114,182,.55)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = snow ? 'rgba(56,189,248,.65)' : 'rgba(244,114,182,.55)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(spawn.x, spawn.y, 15 + Math.sin(tm * 4) * 2, 0, 7); ctx.stroke();
   ctx.restore();
 }
