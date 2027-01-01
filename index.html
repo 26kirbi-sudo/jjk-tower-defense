@@ -180,7 +180,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
   </div>
   <div class="bst">
     <div><small>Энергия</small><b id="b-en">400</b></div>
-    <div><small>Завеса</small><b id="b-lv">20</b></div>
+    <div><small>Завеса</small><b id="b-lv">12</b></div>
     <div><small id="b-wv-label">Этап</small><b id="b-wv">1/15</b></div>
     <div><small>Талисманы</small><b style="color:#d97706" id="b-tl">1000</b></div>
   </div>
@@ -202,6 +202,9 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
 
 <script>
 const MAX_LV = 5;
+const VEIL_MAX_HP = 12;
+const VEIL_HIT_DMG = 4;
+const VEIL_BOSS_HIT_DMG = 6;
 const svg = id => ({
   student:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs><rect width="64" height="64" fill="url(#g0)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#0f172a"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><path d="M17 32C17 17 47 17 47 32C42 25 22 25 17 32Z" fill="#1e293b"/><circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/></svg>`,
   nobara:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="64" height="64" fill="url(#g1)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#1e3a8a"/><path d="M15 45L17 23C21 14 43 14 47 23L49 45Z" fill="#9a3412"/><circle cx="32" cy="34" r="13" fill="#fde68a"/><path d="M18 30C22 21 42 21 46 30C40 24 24 24 18 30Z" fill="#7c2d12"/><circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/></svg>`,
@@ -825,7 +828,7 @@ function drawCurse(e, x, y) {
 function drawVeilTower(x, y, lv) {
   ctx.save();
   ctx.translate(x, y);
-  const hpR = Math.max(0, lv / 20), col = hpR > .5 ? '#38bdf8' : hpR > .25 ? '#fbbf24' : '#ef4444';
+  const hpR = Math.max(0, lv / VEIL_MAX_HP), col = hpR > .5 ? '#38bdf8' : hpR > .25 ? '#fbbf24' : '#ef4444';
   const pulse = 1 + Math.sin(tm * 3) * .08;
   ctx.save();
   ctx.globalAlpha = .18;
@@ -1093,7 +1096,7 @@ function stB() {
   resizeCv();
   const storyStart = st.md === 'story' ? st.storyStage : 1;
   bt = {
-    en: 400, lv: 20, wv: storyStart,
+    en: 400, lv: VEIL_MAX_HP, wv: storyStart,
     mw: st.md === 'story' ? 15 : st.md === 'boss' ? 6 : 999,
     storySingle: st.md === 'story',
     sp: 1, ps: 0, sc: st.sq[0], st: null,
@@ -1489,9 +1492,13 @@ function upd(dt) {
       e.wi++;
       if (e.wi >= PT.length) {
         bt.em.splice(i, 1);
-        bt.lv--;
+        bt.lv = Math.max(0, bt.lv - (e.bs ? VEIL_BOSS_HIT_DMG : VEIL_HIT_DMG));
         bUi();
-        if (bt.lv <= 0) { bt.ov = 1; tst('Завеса разрушена! Поражение.'); }
+        if (bt.lv <= 0) {
+          bt.ov = 1;
+          tst('Завеса разрушена! Поражение.');
+          return;
+        }
         continue;
       }
     } else {
