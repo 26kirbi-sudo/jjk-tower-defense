@@ -39,6 +39,7 @@ body{margin:0;background:#0f172a;color:#111827;display:flex;justify-content:cent
 .r-2{background:#fef08a;color:#854d0e}
 .r-3{background:#fecaca;color:#991b1b}
 .r-4{background:#bfdbfe;color:#1e40af}
+.r-5{background:#e9d5ff;color:#7e22ce}
 .rp{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
 .cc{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px}
 .ct{display:flex;gap:10px;align-items:center;margin-bottom:8px}
@@ -86,7 +87,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <h1>Магическая Битва: Оборона Завесы</h1>
     <div class="bgs">
       <span class="bg bg-g">Талисманы: <span id="m-t">1000</span></span>
-      <span class="bg">Маги: <span id="m-u">5</span>/5</span>
+      <span class="bg">Маги: <span id="m-u">5</span>/6</span>
     </div>
     <p class="desc">Защитите барьер техникума от проклятий особого уровня.</p>
     <div class="sq-p">
@@ -152,7 +153,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Гача • Призыв</h3></div>
     <span class="bg bg-g">Талисманы: <span id="gt2">1000</span></span>
     <div style="background:#241e33;border-radius:14px;padding:12px;margin-top:10px">
-      <div style="font-size:11px;margin-bottom:8px">Обычный 60% • Редкий 30% • Лега 9% • Мифик 0.9% • Спешл 0.1%</div>
+      <div style="font-size:11px;margin-bottom:8px">Обычный 60% • Редкий 30% • Эпик 8% • Легенда 1.5% • Мифик 0.4% • Спешл 0.1%</div>
       <button class="btn c" style="margin:0;padding:10px" onclick="roll()">Призвать (100 талисм.)</button>
     </div>
   </div>
@@ -210,14 +211,16 @@ const svg = id => ({
   nobara:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="64" height="64" fill="url(#g1)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#1e3a8a"/><path d="M15 45L17 23C21 14 43 14 47 23L49 45Z" fill="#9a3412"/><circle cx="32" cy="34" r="13" fill="#fde68a"/><path d="M18 30C22 21 42 21 46 30C40 24 24 24 18 30Z" fill="#7c2d12"/><circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/></svg>`,
   itadori:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g2)"/><path d="M11 64C11 45 53 45 53 64Z" fill="#0f172a"/><path d="M15 51Q32 61 49 51L47 45Q32 52 17 45Z" fill="#dc2626"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><path d="M16 31L19 19L26 23L32 16L38 23L45 19L48 31C40 24 24 24 16 31Z" fill="#f472b6"/><circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/></svg>`,
   megumi:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g3)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#1e3a8a"/><circle cx="32" cy="35" r="13" fill="#fde68a"/><path d="M14 33L12 20L21 24L25 12L32 21L39 12L43 24L52 20L50 33C41 26 23 26 14 33Z" fill="#090d16"/><circle cx="27" cy="35" r="2"/><circle cx="37" cy="35" r="2"/></svg>`,
-  gojo:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="64" height="64" fill="url(#g4)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><rect x="18" y="29" width="28" height="8.5" rx="2.5" fill="#090d16"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/></svg>`
+  gojo:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="64" height="64" fill="url(#g4)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><rect x="18" y="29" width="28" height="8.5" rx="2.5" fill="#090d16"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/></svg>`,
+  inumaki:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><rect width="64" height="64" fill="url(#g5)"/><path d="M10 64C14 45 50 45 54 64Z" fill="#312e81"/><circle cx="32" cy="32" r="14" fill="#fde68a"/><path d="M17 30L20 14L27 21L32 10L38 21L46 14L48 31Z" fill="#f3e8ff"/><path d="M18 34Q32 44 46 34" fill="none" stroke="#7e22ce" stroke-width="2"/><path d="M8 25Q2 32 8 39M56 25Q62 32 56 39" fill="none" stroke="#f3e8ff" stroke-width="2" stroke-linecap="round"/></svg>`
 }[id]);
 
 const RAR = [
   {k:'common',n:'Обычный',c:'r-0',r:25,p:60},
   {k:'rare',n:'Редкий',c:'r-1',r:45,p:30},
-  {k:'legendary',n:'Легендарный',c:'r-2',r:90,p:9},
-  {k:'mythic',n:'Мифический',c:'r-3',r:180,p:0.9},
+  {k:'epic',n:'Фиолетовый эпик',c:'r-5',r:70,p:8},
+  {k:'legendary',n:'Легендарный',c:'r-2',r:90,p:1.5},
+  {k:'mythic',n:'Мифический',c:'r-3',r:180,p:0.4},
   {k:'special',n:'Спешл Грейд',c:'r-4',r:350,p:0.1}
 ];
 
@@ -232,9 +235,10 @@ const SHIKI = [
 const CH = [
   {id:'student', n:'Обычный ученик', ri:0, cost:40,  dmg:24,  spd:1.55, rng:1.5,  rl:'Ближний бой',    ds:'Обычные удары',                                              pc:'#cbd5e1', ab:'Базовая атака'},
   {id:'nobara',  n:'Нобара',         ri:1, cost:75,  dmg:46,  spd:1.45, rng:2.6,  rl:'Дальний бой',    ds:'Гвозди и Резонанс — полностью игнорирует броню',            pc:'#7dd3fc', ab:'Резонанс: игнорирует 100% брони'},
-  {id:'itadori', n:'Итадори',        ri:2, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
-  {id:'megumi',  n:'Мегуми',         ri:3, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
-  {id:'gojo',    n:'Годжо',          ri:4, cost:240, dmg:175, spd:1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синее притяжение, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с) • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'}
+  {id:'inumaki', n:'Инумаки',        ri:2, cost:90,  dmg:60,  spd:1,    rng:2.8,  rl:'Дальний бой',    ds:'Урон от слов: звуковая волна по одному врагу и оглушение на 0.5с', pc:'#c084fc', ab:'Голос: звуковая волна • перезарядка 1с • без дополнительных способностей'},
+  {id:'itadori', n:'Итадори',        ri:3, cost:110, dmg:54,  spd:1.75, rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
+  {id:'megumi',  n:'Мегуми',         ri:4, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
+  {id:'gojo',    n:'Годжо',          ri:5, cost:240, dmg:175, spd:1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синее притяжение, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с) • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'}
 ];
 
 const GOJO_ABILITIES = [
@@ -248,7 +252,7 @@ const GOJO_SPECIAL_RANGE = 3.4;
 
 let st = {
   tal: 1000,
-  own: {student:1, nobara:1, itadori:1, megumi:1, gojo:1},
+  own: {student:1, nobara:1, inumaki:0, itadori:1, megumi:1, gojo:1},
   sq: ['itadori', 'nobara', 'megumi', 'gojo'],
   md: 'story',
   storyUnlocked: 1,
@@ -317,8 +321,13 @@ function roll() {
   if (st.tal < 100) return tst('Нужно 100 талисманов!');
   st.tal -= 100;
   const r = Math.random() * 100;
-  let d = r < 0.1 ? CH[4] : r < 1 ? CH[3] : r < 10 ? CH[2] : r < 40 ? CH[1] : CH[0];
-  let rk = RAR[d.ri];
+  let acc = 0, rarityIndex = RAR.length - 1;
+  for (let i = 0; i < RAR.length; i++) {
+    acc += RAR[i].p;
+    if (r < acc) { rarityIndex = i; break; }
+  }
+  const d = CH.find(c => c.ri === rarityIndex) || CH[0];
+  const rk = RAR[d.ri];
   if (st.own[d.id] > 0 && st.as[rk.k]) {
     st.tal += rk.r;
     tst(`Дубликат ${d.n} → +${rk.r} талисм.`);
@@ -436,7 +445,7 @@ function drawTok(t, x, y) {
   const id = t.sp.id;
   ctx.save();
   ctx.translate(x, y);
-  const aura = id === 'gojo' ? getGojoAbilities(t.lv).slice(-1)[0].color : {student:'#94a3b8', nobara:'#38bdf8', itadori:'#fb7185', megumi:'#60a5fa'}[id];
+  const aura = id === 'gojo' ? getGojoAbilities(t.lv).slice(-1)[0].color : {student:'#94a3b8', nobara:'#38bdf8', inumaki:'#c084fc', itadori:'#fb7185', megumi:'#60a5fa'}[id];
   const pulse = 1 + Math.sin(tm * 4 + x * .03) * .08;
   ctx.save();
   ctx.globalAlpha = bt.st === t ? .55 : .25;
@@ -472,6 +481,7 @@ function drawTok(t, x, y) {
   const gm = {
     student:['#64748b','#334155'],
     nobara:['#38bdf8','#0284c7'],
+    inumaki:['#c084fc','#7e22ce'],
     itadori:['#fbbf24','#ea580c'],
     megumi:['#f43f5e','#be123c'],
     gojo:['#3b82f6','#1d4ed8']
@@ -494,7 +504,7 @@ function drawTok(t, x, y) {
     ctx.moveTo(-8.5, -2); ctx.lineTo(-6.5, -12.5); ctx.lineTo(-2, -7); ctx.lineTo(0, -14.5);
     ctx.lineTo(2.5, -7); ctx.lineTo(6.5, -12.5); ctx.lineTo(8.5, -2); ctx.fill();
   } else {
-    ctx.fillStyle = {student:'#1e293b', nobara:'#9a3412', itadori:'#f472b6', megumi:'#090d16'}[id];
+    ctx.fillStyle = {student:'#1e293b', nobara:'#9a3412', inumaki:'#a855f7', itadori:'#f472b6', megumi:'#090d16'}[id];
     ctx.beginPath();
     if (id === 'megumi') {
       ctx.moveTo(-9.5, 0); ctx.lineTo(-10.5, -9.5); ctx.lineTo(-4, -6); ctx.lineTo(0, -12.5);
@@ -1570,6 +1580,11 @@ function attackGojo(t, tg) {
   bt.ef.push({type:'fist', x:tg.x, y:tg.y, r:18, maxL:.5, l:.5, c:'#fff', fill:'#fff'});
 }
 
+function attackInumaki(t, tg) {
+  bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:'inumaki', cl:t.sp.pc, ox:t.x, oy:t.y, stun:.5});
+  bt.ef.push({type:'flow', x:t.x, y:t.y, r:14, maxL:.35, l:.35, c:t.sp.pc});
+}
+
 function useGojoAbility(t, tg, ability) {
   const dx = tg.x - t.x, dy = tg.y - t.y, len = Math.hypot(dx, dy) || 1;
   if (ability.pierce) {
@@ -1756,6 +1771,7 @@ function upd(dt) {
         t.tm = t.cd;
         if (t.sp.id === 'itadori') attackItadori(t, tg);
         else if (t.sp.id === 'gojo') attackGojo(t, tg);
+        else if (t.sp.id === 'inumaki') attackInumaki(t, tg);
         else bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:t.sp.pc, ox:t.x, oy:t.y, range:t.rp});
       }
     }
@@ -1862,6 +1878,10 @@ function hit(p) {
     dmgE(p.tg, d, 0);
     bt.ef.push({type:'fist', x:tx, y:ty, r:ability.pull ? 22 : 18, maxL:.5, l:.5, c:ability.color});
     return;
+  }
+  if (p.id === 'inumaki') {
+    applyStun(p.tg, p.stun || .5);
+    bt.ef.push({type:'flow', x:p.tg.x, y:p.tg.y, r:20, maxL:.5, l:.5, c:p.cl || '#c084fc'});
   }
   if (p.id === 'nobara') {
     p.tg.poison = Math.max(p.tg.poison || 0, 3);
@@ -2007,6 +2027,22 @@ function drawProjectile(p) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(ang);
+  if (p.id === 'inumaki') {
+    const pulse = Math.sin(tm * 18) * 2;
+    ctx.globalAlpha = .35;
+    ctx.strokeStyle = '#a855f7';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#c084fc';
+    ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(0, 0, 12 + pulse, -1.15, 1.15); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#f3e8ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 8 + pulse, -1.15, 1.15); ctx.stroke();
+    ctx.restore();
+    return;
+  }
   if (p.id === 'bossShot') {
     ctx.globalAlpha = .25;
     ctx.strokeStyle = '#fb923c';
