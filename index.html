@@ -1152,7 +1152,7 @@ const STORY_DIFFICULTY = 0.9;
 
 const STORY_LOCATIONS = [
   {n:'Техникум • Битва с первым держателем', bg1:'#171223', bg2:'#100e1b', bg3:'#1d1530', path:'#3b2b55'},
-  {n:'Поле цветов', bg1:'#162b1d', bg2:'#101f16', bg3:'#263d24', path:'#4d6b3a', flowers:true},
+  {n:'Поле цветов', bg1:'#162b1d', bg2:'#101f16', bg3:'#263d24', path:'#8a6240', flowers:true},
   {n:'Остров', bg1:'#211827', bg2:'#160f1d', bg3:'#302033', path:'#5b3564'},
   {n:'Финальная арена', bg1:'#251222', bg2:'#180b18', bg3:'#3a1730', path:'#6b2854'}
 ];
@@ -1650,6 +1650,7 @@ function hit(p) {
 
 function drawMap() {
   const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : null;
+  const trail = !!(loc && loc.flowers);
   const bg = ctx.createLinearGradient(0, 0, LW, LH);
   bg.addColorStop(0, loc ? loc.bg1 : '#171223');
   bg.addColorStop(.55, loc ? loc.bg2 : '#100e1b');
@@ -1695,21 +1696,33 @@ function drawMap() {
   }
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(88,28,135,.35)'; ctx.lineWidth = 20;
+  ctx.strokeStyle = trail ? 'rgba(62,42,24,.45)' : 'rgba(88,28,135,.35)'; ctx.lineWidth = trail ? 22 : 20;
   ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
-  ctx.strokeStyle = loc ? loc.path : '#3b2b55'; ctx.lineWidth = 14;
+  ctx.strokeStyle = loc ? loc.path : '#3b2b55'; ctx.lineWidth = trail ? 16 : 14;
   ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
-  ctx.strokeStyle = 'rgba(196,181,253,.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -tm * 18;
-  ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
-  ctx.setLineDash([]);
-  for (let i = 0; i < 5; i++) {
-    const seg = Math.floor(((tm * 2 + i * 1.7) % (PT.length - 1) + PT.length - 1) % (PT.length - 1));
-    const a = cc(PT[seg].c, PT[seg].r), b = cc(PT[seg + 1].c, PT[seg + 1].r);
-    const q = ((tm * .55 + i * .19) % 1 + 1) % 1;
-    const x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q;
-    ctx.fillStyle = 'rgba(216,180,254,.65)';
-    ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
+  if (!trail) {
+    ctx.strokeStyle = 'rgba(196,181,253,.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -tm * 18;
+    ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 5; i++) {
+      const seg = Math.floor(((tm * 2 + i * 1.7) % (PT.length - 1) + PT.length - 1) % (PT.length - 1));
+      const a = cc(PT[seg].c, PT[seg].r), b = cc(PT[seg + 1].c, PT[seg + 1].r);
+      const q = ((tm * .55 + i * .19) % 1 + 1) % 1;
+      const x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q;
+      ctx.fillStyle = 'rgba(216,180,254,.65)';
+      ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
+    }
+  } else {
+    for (let i = 0; i < 28; i++) {
+      const seg = i % (PT.length - 1);
+      const a = cc(PT[seg].c, PT[seg].r), b = cc(PT[seg + 1].c, PT[seg + 1].r);
+      const q = (i * .37) % 1, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, side = (i % 3 - 1) * 4;
+      const x = a.x + (b.x - a.x) * q - (b.y - a.y) / len * side;
+      const y = a.y + (b.y - a.y) * q + (b.x - a.x) / len * side;
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(190,145,92,.55)' : 'rgba(70,45,25,.45)';
+      ctx.beginPath(); ctx.arc(x, y, 1 + i % 2, 0, 7); ctx.fill();
+    }
   }
   ctx.restore();
   const spawn = cc(PT[0].c, PT[0].r);
