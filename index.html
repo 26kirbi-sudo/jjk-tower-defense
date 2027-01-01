@@ -108,7 +108,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div class="nav"><button class="bk" onclick="go('s-m')">← В меню</button><h3 style="margin:0">Выбор режима</h3></div>
     <div class="md sel" id="md-story" onclick="sMd('story')"><div class="md-h"><span>Стори</span><span class="tag">15 этапов</span></div><div style="font-size:12px;color:#d1d5db">Новые локации на 5, 10, 15 • разные мобы и боссы</div></div>
     <div class="md" id="md-endless" onclick="sMd('endless')"><div class="md-h"><span>Бесконечный</span><span class="tag">∞ волн</span></div><div style="font-size:12px;color:#d1d5db">Нарастающий натиск • +20 талисм./волна</div></div>
-    <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Босс-раш</span><span class="tag">6 босс-волн</span></div><div style="font-size:12px;color:#d1d5db">Броня и регенерация • +30/волна, +120 победа</div></div>
+    <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Пробуждение</span><span class="tag">6 рейдов</span></div><div style="font-size:12px;color:#d1d5db">Первый рейд: Годжо • +30/волна, +120 победа</div></div>
   </div>
   <div class="cnt">
     <div style="display:flex;gap:8px">
@@ -261,7 +261,7 @@ let st = {
   as: {}
 };
 
-const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Босс-раш'};
+const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Пробуждение'};
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
 const LOCAL_SAVE_KEY = 'jjk-local-save-v1';
 const loadStoryProgress = () => {
@@ -944,6 +944,24 @@ function drawDagonModel() {
   ctx.restore();
 }
 
+function drawGojoBossModel() {
+  ctx.save();
+  ctx.scale(1.15, 1.15);
+  ctx.fillStyle = '#1d4ed8';
+  ctx.beginPath(); ctx.arc(0, 0, 15.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath(); ctx.arc(0, 1, 7.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(-8.5, -2); ctx.lineTo(-6.5, -12.5); ctx.lineTo(-2, -7); ctx.lineTo(0, -14.5);
+  ctx.lineTo(2.5, -7); ctx.lineTo(6.5, -12.5); ctx.lineTo(8.5, -2); ctx.fill();
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(-8, -2.5, 16, 4.5);
+  ctx.strokeStyle = '#f3e8ff'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, 15.5, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+
 function drawCurse(e, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -975,6 +993,11 @@ function drawCurse(e, x, y) {
   } else if (e.sl > 0) {
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (e.kind === 'gojo') {
+    drawGojoBossModel();
+    ctx.restore();
+    return;
   }
   if (e.kind === 'dagon') {
     drawDagonModel();
@@ -1341,6 +1364,7 @@ const STORY_FISH_MOBS = [
 ];
 
 const STORY_BOSSES = {
+  gojo:{n:'Годжо', hp:1.35, spd:1.05, ar:.3, rg:6, color:'#c084fc', body:'#1d4ed8', stroke:'#f3e8ff', eye:'#fef08a'},
   kikyo:{n:'Кикё • Первый держатель пальца', hp:1.8, spd:.85, ar:.25, rg:4, color:'#38bdf8', body:'#0c4a6e', stroke:'#7dd3fc', eye:'#f0f9ff'},
   whiteHolder:{n:'Держатель пальца', hp:2, spd:1, ar:.3, rg:6, color:'#e2e8f0', body:'#f8fafc', stroke:'#0f172a', eye:'#0f172a'},
   bossMahito:{n:'Махито', hp:2.4, spd:1.15, ar:.4, rg:10, color:'#f43f5e', body:'#450a0a', stroke:'#fda4af', eye:'#fef08a'},
@@ -1418,8 +1442,18 @@ function qW(w) {
   const bm = st.md === 'boss', cnt = bm ? (2 + Math.floor(w / 2)) : (5 + w * 2);
   for (let i = 0; i < cnt; i++) {
     const bs = bm || (w % 3 === 0 && i === cnt - 1);
-    const hp = bs ? (220 + w * 110) : (45 + w * 22);
-    bt.sq.push({hp, mh:hp, spd:bs ? 26 : (40 + Math.min(w * 2, 30)), rw:bs ? 35 : 12, ar:bm ? .35 : 0, rg:bm ? 6 : 0, bs});
+    const firstRaidGojo = bm && w === 1 && i === 0;
+    const b = firstRaidGojo ? STORY_BOSSES.gojo : null;
+    const hp = b ? Math.round((220 + w * 110) * b.hp) : bs ? (220 + w * 110) : (45 + w * 22);
+    bt.sq.push({
+      hp, mh:hp,
+      spd:b ? 24 * b.spd : bs ? 26 : (40 + Math.min(w * 2, 30)),
+      rw:b ? 50 + w * 5 : bs ? 35 : 12,
+      ar:b ? b.ar : bm ? .35 : 0,
+      rg:b ? b.rg : bm ? 6 : 0,
+      bs,
+      ...(b ? {kind:'gojo', name:b.n, color:b.color, body:b.body, stroke:b.stroke, eye:b.eye} : {})
+    });
   }
 }
 
@@ -1430,7 +1464,7 @@ const nxW = () => {
 };
 
 function enemyName(e) {
-  return e.name || ({curse:'Проклятие', runner:'Бегун', tank:'Танк', regen:'Регенератор', whiteHolder:'Держатель пальца', hanami:'Ханами', dagon:'Дагон', kikyo:'Кикё', bossMahito:'Махито'}[e.kind] || (e.bs ? 'Босс' : 'Враг'));
+  return e.name || ({curse:'Проклятие', runner:'Бегун', tank:'Танк', regen:'Регенератор', gojo:'Годжо', whiteHolder:'Держатель пальца', hanami:'Ханами', dagon:'Дагон', kikyo:'Кикё', bossMahito:'Махито'}[e.kind] || (e.bs ? 'Босс' : 'Враг'));
 }
 
 cv.onclick = e => {
