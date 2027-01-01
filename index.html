@@ -1439,7 +1439,7 @@ function useGojoAbility(t, tg, ability) {
     bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
   } else {
     const offset = ability.k === 'red' ? -6 : ability.k === 'blue' ? 6 : 0;
-    bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k});
+    bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, range:t.specialRp});
   }
   bt.ef.push({x:t.x, y:t.y, r:20, maxL:.2, l:.2, c:ability.color});
 }
@@ -1555,7 +1555,7 @@ function upd(dt) {
         t.tm = t.cd;
         if (t.sp.id === 'itadori') attackItadori(t, tg);
         else if (t.sp.id === 'gojo') attackGojo(t, tg);
-        else bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:t.sp.pc});
+        else bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:t.sp.pc, ox:t.x, oy:t.y, range:t.rp});
       }
     }
   });
@@ -1577,6 +1577,11 @@ function upd(dt) {
     if (p.pierce) {
       if (!movePierceProjectile(p, dt)) bt.pr.splice(i, 1);
       continue;
+    }
+    if (p.range) {
+      const ox = p.ox !== undefined ? p.ox : p.x, oy = p.oy !== undefined ? p.oy : p.y;
+      const next = targetInRange(bt.em, ox, oy, p.range);
+      if (next) p.tg = next;
     }
     if (!bt.em.includes(p.tg)) { bt.pr.splice(i, 1); continue; }
     const dx = p.tg.x - p.x, dy = p.tg.y - p.y, ds = Math.hypot(dx, dy);
