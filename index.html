@@ -238,8 +238,8 @@ const CH = [
 ];
 
 const GOJO_ABILITIES = [
-  {minLv:1, k:'red', name:'Красный выстрел', color:'#ef4444', dmg:215, cd:8},
-  {minLv:3, k:'blue', name:'Синее притяжение', color:'#38bdf8', stun:0.6, pull:36, dmg:200, slow:4, cd:10},
+  {minLv:1, k:'red', name:'Красный выстрел', color:'#ef4444', cd:8},
+  {minLv:3, k:'blue', name:'Синее притяжение', color:'#38bdf8', stun:0.6, pull:36, slow:4, cd:10},
   {minLv:5, k:'purple', name:'Фиолетовый шар', color:'#a855f7', pierce:true, cd:12, radius:20}
 ];
 
@@ -1174,7 +1174,7 @@ function stB() {
     storySingle: st.md === 'story',
     sp: 1, ps: 0, sc: st.sq[0], st: null,
     tw: [], em: [], pr: [], ef: [], dl: [], hd: [],
-    sq: [], stm: 0, wc: 0, ov: 0, cutscene: null
+    sq: [], stm: 0, wc: 0, ov: 0, cutscene: null, inspect: null
   };
   uiAcc = 0;
   document.getElementById('b-ml').textContent = MODE_NAMES[st.md];
@@ -1307,11 +1307,21 @@ const nxW = () => {
   }
 };
 
+function enemyName(e) {
+  return e.name || ({curse:'Проклятие', runner:'Бегун', tank:'Танк', regen:'Регенератор', whiteHolder:'Держатель пальца', hanami:'Ханами', sukuna:'Сукуна', kikyo:'Кикё', bossMahito:'Махито'}[e.kind] || (e.bs ? 'Босс' : 'Враг'));
+}
+
 cv.onclick = e => {
   if (!bt || bt.ov || bt.cutscene) return;
+  if (bt.inspect) { bt.inspect = null; return; }
   const rc = cv.getBoundingClientRect();
-  const c = Math.floor(((e.clientX - rc.left) * (LW / rc.width) - OX) / CL);
-  const r = Math.floor(((e.clientY - rc.top) * (LH / rc.height) - OY) / CL);
+  const x = (e.clientX - rc.left) * (LW / rc.width);
+  const y = (e.clientY - rc.top) * (LH / rc.height);
+  const target = bt.em.filter(en => Math.hypot(x - en.x, y - en.y) <= (en.bs ? 30 : 18))
+    .sort((a, b) => Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y))[0];
+  if (target) { bt.inspect = target; return; }
+  const c = Math.floor((x - OX) / CL);
+  const r = Math.floor((y - OY) / CL);
   if (c < 0 || c >= 9 || r < 0 || r >= 5) return;
   const ex = bt.tw.find(t => t.c === c && t.r === r);
   if (ex) { bt.st = ex; return bUi(); }
@@ -1492,10 +1502,10 @@ function useGojoAbility(t, tg, ability) {
   const dx = tg.x - t.x, dy = tg.y - t.y, len = Math.hypot(dx, dy) || 1;
   if (ability.pierce) {
     bt.cutscene = {time:0, duration:.5};
-    bt.pr.push({x:t.x, y:t.y, tg, dmg:ability.dmg || t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
+    bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
   } else {
     const offset = ability.k === 'red' ? -6 : ability.k === 'blue' ? 6 : 0;
-    bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:ability.dmg || t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, range:t.specialRp});
+    bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, range:t.specialRp});
   }
   bt.ef.push({x:t.x, y:t.y, r:20, maxL:.5, l:.5, c:ability.color});
 }
@@ -2059,6 +2069,21 @@ function drw() {
   bt.pr.forEach(drawProjectile);
   bt.ef.forEach(drawEffect);
   if (bt.cutscene) drawGojoCutscene(bt.cutscene);
+  if (bt.inspect && !bt.em.includes(bt.inspect)) bt.inspect = null;
+  if (bt.inspect) {
+    const e = bt.inspect, x = 8, y = 8, w = 220, h = 46;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15,23,42,.94)';
+    ctx.strokeStyle = e.color || '#d8b4fe';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff'; ctx.font = '700 12px sans-serif';
+    ctx.fillText(enemyName(e), x + 10, y + 18);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px sans-serif';
+    ctx.fillText(`HP: ${Math.max(0, Math.ceil(e.hp))} / ${e.mh}`, x + 10, y + 35);
+    ctx.restore();
+  }
 }
 
 ui();
