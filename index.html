@@ -238,8 +238,8 @@ const CH = [
 ];
 
 const GOJO_ABILITIES = [
-  {minLv:1, k:'red', name:'Красный выстрел', color:'#ef4444', cd:8},
-  {minLv:3, k:'blue', name:'Синее притяжение', color:'#38bdf8', stun:0.6, pull:36, cd:10},
+  {minLv:1, k:'red', name:'Красный выстрел', color:'#ef4444', dmg:215, cd:8},
+  {minLv:3, k:'blue', name:'Синее притяжение', color:'#38bdf8', stun:0.6, pull:36, dmg:200, slow:4, cd:10},
   {minLv:5, k:'purple', name:'Фиолетовый шар', color:'#a855f7', pierce:true, cd:12, radius:20}
 ];
 
@@ -1492,10 +1492,10 @@ function useGojoAbility(t, tg, ability) {
   const dx = tg.x - t.x, dy = tg.y - t.y, len = Math.hypot(dx, dy) || 1;
   if (ability.pierce) {
     bt.cutscene = {time:0, duration:.5};
-    bt.pr.push({x:t.x, y:t.y, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
+    bt.pr.push({x:t.x, y:t.y, tg, dmg:ability.dmg || t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, pierce:true, radius:ability.radius, dirX:dx / len, dirY:dy / len, traveled:0, maxDist:Math.hypot(LW, LH) * 2, hitIds:[]});
   } else {
     const offset = ability.k === 'red' ? -6 : ability.k === 'blue' ? 6 : 0;
-    bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, range:t.specialRp});
+    bt.pr.push({x:t.x + (-dy / len) * offset, y:t.y + (dx / len) * offset, tg, dmg:ability.dmg || t.dmg, id:t.sp.id, cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:ability.k, range:t.specialRp});
   }
   bt.ef.push({x:t.x, y:t.y, r:20, maxL:.5, l:.5, c:ability.color});
 }
@@ -1561,9 +1561,10 @@ function upd(dt) {
       }
     }
     if (e.sl > 0) e.sl -= dt;
+    if (e.gojoSlow > 0) e.gojoSlow -= dt;
     if (e.st > 0) { e.st -= dt; continue; }
     const wp = PT[e.wi], tg = cc(wp.c, wp.r), dx = tg.x - e.x, dy = tg.y - e.y, ds = Math.hypot(dx, dy);
-    const sp = e.spd * (e.sl > 0 ? .65 : 1);
+    const sp = e.spd * (e.gojoSlow > 0 ? .6 : e.sl > 0 ? .65 : 1);
     if (ds <= sp * dt) {
       e.wi++;
       if (e.wi >= PT.length) {
@@ -1682,6 +1683,10 @@ function hit(p) {
     const ability = GOJO_ABILITIES.find(a => a.k === p.kind) || getGojoAbilities(p.lv || 1)[0];
     if (!ability || ability.pierce) return;
     const tx = p.tg.x, ty = p.tg.y;
+    if (ability.slow) {
+      p.tg.gojoSlow = ability.slow;
+      p.tg.sl = Math.max(p.tg.sl, ability.slow);
+    }
     if (ability.stun) {
       p.tg.sl = Math.max(p.tg.sl, 1.5);
       applyStun(p.tg, ability.stun);
