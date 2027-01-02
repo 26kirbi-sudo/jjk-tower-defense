@@ -1808,6 +1808,10 @@ cv.onclick = e => {
   if (ex) { bt.st = ex; return bUi(); }
   if (isP(c, r)) return tst('Нельзя ставить на дорогу!');
   const sp = CH.find(x => x.id === bt.sc);
+  if (bt.tw.length >= 10) return tst('Можно поставить максимум 10 юнитов!');
+  if (sp.ri === 5 && bt.tw.some(t => t.sp.ri === 5)) return tst('Можно поставить только одного спешл грейда!');
+  if (sp.id === 'megumi' && bt.tw.some(t => t.sp.id === 'megumi')) return tst('Можно поставить только одного Мегуми!');
+  if (sp.ri === 6 && bt.tw.some(t => t.sp.ri === 6)) return tst('Можно поставить только одного пробуждённого!');
   if (bt.en < sp.cost) return tst('Мало энергии!');
   bt.en -= sp.cost;
   const p = cc(c, r);
