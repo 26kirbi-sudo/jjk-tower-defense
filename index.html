@@ -254,7 +254,7 @@ const svg = id => ({
   itadori:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g2)"/><path d="M11 64C11 45 53 45 53 64Z" fill="#0f172a"/><path d="M15 51Q32 61 49 51L47 45Q32 52 17 45Z" fill="#dc2626"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><path d="M16 31L19 19L26 23L32 16L38 23L45 19L48 31C40 24 24 24 16 31Z" fill="#f472b6"/><circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/></svg>`,
   megumi:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g3)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#1e3a8a"/><circle cx="32" cy="35" r="13" fill="#fde68a"/><path d="M14 33L12 20L21 24L25 12L32 21L39 12L43 24L52 20L50 33C41 26 23 26 14 33Z" fill="#090d16"/><circle cx="27" cy="35" r="2"/><circle cx="37" cy="35" r="2"/></svg>`,
   gojo:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="64" height="64" fill="url(#g4)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><rect x="18" y="29" width="28" height="8.5" rx="2.5" fill="#090d16"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/></svg>`,
-  gojoAwakened:`<svg viewBox="0 0 64 64"><defs><radialGradient id="g6" cx="50%" cy="45%" r="70%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#3b0764"/></radialGradient></defs><rect width="64" height="64" fill="url(#g6)"/><circle cx="32" cy="32" r="25" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 4"/><path d="M8 64C10 45 54 45 56 64Z" fill="#090d16"/><path d="M20 31L18 14L25 20L32 8L39 20L46 14L44 31Z" fill="#f8fafc"/><circle cx="32" cy="34" r="12" fill="#fde68a"/><ellipse cx="27" cy="34" rx="2.4" ry="2.8" fill="#090d16"/><ellipse cx="37" cy="34" rx="2.4" ry="2.8" fill="#090d16"/><circle cx="27" cy="34" r="1.1" fill="#a855f7"/><circle cx="37" cy="34" r="1.1" fill="#a855f7"/><path d="M12 52L20 44M52 52L44 44" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`,
+  gojoAwakened:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect width="64" height="64" fill="url(#g6)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/><circle cx="27" cy="34" r="2.2" fill="#090d16"/><circle cx="37" cy="34" r="2.2" fill="#090d16"/><circle cx="27" cy="34" r="1.1" fill="#38bdf8"/><circle cx="37" cy="34" r="1.1" fill="#38bdf8"/></svg>`,
   inumaki:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><rect width="64" height="64" fill="url(#g5)"/><path d="M10 64C14 45 50 45 54 64Z" fill="#312e81"/><circle cx="32" cy="32" r="14" fill="#fde68a"/><path d="M17 30L20 14L27 21L32 10L38 21L46 14L48 31Z" fill="#f3e8ff"/><path d="M18 34Q32 44 46 34" fill="none" stroke="#7e22ce" stroke-width="2"/><path d="M8 25Q2 32 8 39M56 25Q62 32 56 39" fill="none" stroke="#f3e8ff" stroke-width="2" stroke-linecap="round"/></svg>`
 }[id]);
 
@@ -285,7 +285,7 @@ const CH = [
   {id:'itadori', n:'Итадори',        ri:3, cost:110, dmg:54,  spd:2,    rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:4, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
   {id:'gojo',    n:'Годжо',          ri:5, cost:240, dmg:175, spd:1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синий, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с): всасывает врагов и наносит урон • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'},
-  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:240, dmg:175, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: замедление и добивание • Ур.6 Hollow Purple 200%: урон по всей карте • Ур.7 Unlimited Void: оглушение карты вручную'}
+  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: замедление и добивание • Ур.6 Hollow Purple 200%: урон по всей карте • Ур.7 Unlimited Void: оглушение карты вручную'}
 ];
 
 const isGojoUnit = id => id === 'gojo' || id === 'gojoAwakened';
@@ -619,62 +619,8 @@ function targetInRange(enemies, x, y, range) {
   return closestToVeil(enemies.filter(e => Math.hypot(e.x - x, e.y - y) <= range));
 }
 
-function drawAwakenedGojoToken(t, x, y) {
-  const selected = bt.st === t;
-  ctx.save();
-  ctx.translate(x, y);
-  const pulse = 1 + Math.sin(tm * 4 + x * .03) * .08;
-  ctx.save();
-  ctx.globalAlpha = selected ? .55 : .25;
-  ctx.strokeStyle = '#a855f7';
-  ctx.lineWidth = selected ? 2 : 1.2;
-  ctx.setLineDash([4, 4]);
-  ctx.lineDashOffset = -tm * 12;
-  ctx.beginPath(); ctx.arc(0, 0, 22 * pulse, 0, 7); ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = 'rgba(0,0,0,.45)';
-  ctx.beginPath(); ctx.ellipse(0, 13, 13, 5, 0, 0, 7); ctx.fill();
-  const bgG = ctx.createLinearGradient(-15, -15, 15, 15);
-  bgG.addColorStop(0, '#a855f7'); bgG.addColorStop(1, '#3b0764');
-  ctx.fillStyle = bgG; ctx.beginPath(); ctx.arc(0, 0, 15.5, 0, 7); ctx.fill();
-  ctx.save();
-  ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, 7); ctx.clip();
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(0, 12, 10, 3.14, 0); ctx.fill();
-  ctx.fillStyle = '#3b0764';
-  ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(0, 12); ctx.lineTo(4, 5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, 1, 7.5, 0, 7); ctx.fill();
-  ctx.fillStyle = '#f8fafc'; ctx.beginPath();
-  ctx.moveTo(-8.5, -2); ctx.lineTo(-6.5, -12.5); ctx.lineTo(-2, -7); ctx.lineTo(0, -14.5);
-  ctx.lineTo(2.5, -7); ctx.lineTo(6.5, -12.5); ctx.lineTo(8.5, -2); ctx.fill();
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(-2.6, 1.5, 1.4, 0, 7); ctx.arc(2.6, 1.5, 1.4, 0, 7); ctx.fill();
-  ctx.fillStyle = '#a855f7';
-  ctx.beginPath(); ctx.arc(-2.6, 1.5, .7, 0, 7); ctx.arc(2.6, 1.5, .7, 0, 7); ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = selected ? '#fbbf24' : '#e9d5ff'; ctx.lineWidth = selected ? 2.2 : 1.4;
-  ctx.beginPath(); ctx.arc(0, 0, 15.5, 0, 7); ctx.stroke();
-  ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 10;
-  ctx.beginPath(); ctx.arc(18, 2, 4 + Math.sin(tm * 6), 0, 7); ctx.stroke();
-  ctx.fillStyle = '#38bdf8';
-  ctx.beginPath(); ctx.arc(18, 2, 1.6, 0, 7); ctx.fill();
-  ctx.shadowBlur = 0;
-  if (t.lv > 1) {
-    ctx.fillStyle = t.lv >= unitMaxLv(t.sp) ? '#78350f' : '#0f172a';
-    ctx.beginPath(); ctx.arc(15, 15, 5.5, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(t.lv, 15, 15.3);
-  }
-  ctx.restore();
-}
-
 function drawTok(t, x, y) {
   const id = t.sp.id, gojoUnit = isGojoUnit(id), awakenedGojo = id === 'gojoAwakened' || (id === 'gojo' && st.gojoAwakened === true);
-  if (id === 'gojoAwakened') {
-    drawAwakenedGojoToken(t, x, y);
-    return;
-  }
   ctx.save();
   ctx.translate(x, y);
   const aura = gojoUnit ? (awakenedGojo ? '#a855f7' : getGojoAbilities(t.lv).slice(-1)[0].color) : {student:'#94a3b8', nobara:'#38bdf8', inumaki:'#c084fc', itadori:'#fb7185', megumi:'#60a5fa'}[id];
@@ -716,8 +662,8 @@ function drawTok(t, x, y) {
     inumaki:['#c084fc','#7e22ce'],
     itadori:['#fbbf24','#ea580c'],
     megumi:['#f43f5e','#be123c'],
-    gojo:awakenedGojo ? ['#a855f7','#3b0764'] : ['#3b82f6','#1d4ed8'],
-    gojoAwakened:['#a855f7','#3b82f6']
+    gojo:awakenedGojo ? ['#3b82f6','#a855f7'] : ['#3b82f6','#1d4ed8'],
+    gojoAwakened:['#3b82f6','#a855f7']
   }[id];
   const bgG = ctx.createLinearGradient(-15, -15, 15, 15);
   bgG.addColorStop(0, gm[0]); bgG.addColorStop(1, gm[1]);
@@ -737,10 +683,10 @@ function drawTok(t, x, y) {
     } else {
       ctx.fillStyle = '#090d16';
       ctx.beginPath(); ctx.arc(-2.6, 1.5, 1.25, 0, 7); ctx.arc(2.6, 1.5, 1.25, 0, 7); ctx.fill();
-      ctx.fillStyle = '#a855f7';
+      ctx.fillStyle = '#38bdf8';
       ctx.beginPath(); ctx.arc(-2.6, 1.5, .65, 0, 7); ctx.arc(2.6, 1.5, .65, 0, 7); ctx.fill();
     }
-    ctx.fillStyle = awakenedGojo ? '#e9d5ff' : '#fff'; ctx.beginPath();
+    ctx.fillStyle = '#fff'; ctx.beginPath();
     ctx.moveTo(-8.5, -2); ctx.lineTo(-6.5, -12.5); ctx.lineTo(-2, -7); ctx.lineTo(0, -14.5);
     ctx.lineTo(2.5, -7); ctx.lineTo(6.5, -12.5); ctx.lineTo(8.5, -2); ctx.fill();
   } else {
