@@ -342,7 +342,7 @@ let st = {
   storyUnlocked: 1,
   storyCompleted: {},
   storyStage: 1,
-  raidUnlocked: 1,
+  raidUnlocked: 2,
   raidCompleted: {},
   raidSelected: 1,
   as: {}
@@ -351,7 +351,7 @@ let st = {
 const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Пробуждение', test:'Тест'};
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
 const GOJO_AWAKENING_COST = 30;
-const AWAKENING_RAID_COUNT = 1;
+const AWAKENING_RAID_COUNT = 2;
 
 function applyAwakenedGojo() {
   st.gojoAwakened = true;
@@ -373,7 +373,7 @@ const loadStoryProgress = () => {
       st.storyCompleted = saved.completed && typeof saved.completed === 'object' ? saved.completed : {};
       st.storyStage = Math.max(1, Math.min(st.storyUnlocked, Number.isInteger(saved.stage) ? saved.stage : 1));
     }
-    if (Number.isInteger(saved.raidUnlocked)) st.raidUnlocked = Math.max(1, Math.min(AWAKENING_RAID_COUNT, saved.raidUnlocked));
+    if (Number.isInteger(saved.raidUnlocked)) st.raidUnlocked = Math.max(2, Math.min(AWAKENING_RAID_COUNT, saved.raidUnlocked));
     if (saved.raidCompleted && typeof saved.raidCompleted === 'object') st.raidCompleted = saved.raidCompleted;
     if (Number.isInteger(saved.raidSelected)) st.raidSelected = Math.max(1, Math.min(st.raidUnlocked || 1, saved.raidSelected));
     if (saved.own && typeof saved.own === 'object' && st.own && typeof st.own === 'object') {
@@ -1174,6 +1174,26 @@ function drawTojiModel() {
   ctx.restore();
 }
 
+function drawSukunaModel() {
+  ctx.save();
+  ctx.scale(1.05, 1.05);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-12,20); ctx.lineTo(-8,-6); ctx.lineTo(8,-6); ctx.lineTo(12,20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(0,-15,7,8,0,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath(); ctx.moveTo(-8,-17); ctx.lineTo(-10,-27); ctx.lineTo(-4,-23); ctx.lineTo(0,-30); ctx.lineTo(4,-23); ctx.lineTo(10,-27); ctx.lineTo(8,-17); ctx.quadraticCurveTo(0,-24,-8,-17); ctx.fill();
+  ctx.fillStyle = '#f43f5e'; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.arc(-3,-15,1.6,0,7); ctx.arc(3,-15,1.6,0,7); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+  for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 4,0); ctx.lineTo(i * 6,-12); ctx.stroke(); }
+  ctx.fillStyle = '#fde68a';
+  for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(i * 6,-13,1.5,0,7); ctx.fill(); }
+  ctx.restore();
+}
+
 function drawCurse(e, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -1205,6 +1225,11 @@ function drawCurse(e, x, y) {
   } else if (e.sl > 0) {
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (e.kind === 'sukuna') {
+    drawSukunaModel();
+    ctx.restore();
+    return;
   }
   if (e.kind === 'toji') {
     drawTojiModel();
@@ -1536,6 +1561,7 @@ function stB() {
     sq: [], stm: 0, wc: 0, ov: 0, cutscene: null, inspect: null,
     waveActive: st.md === 'story' || autoStart, waveRewarded: false
   };
+  if (raid && raid.id === 2) bt.cutscene = {type:'sukuna', time:0, duration:4};
   uiAcc = 0;
   document.getElementById('b-ml').textContent = MODE_NAMES[st.md];
   document.getElementById('b-sp').textContent = 'x1';
@@ -1587,6 +1613,7 @@ const STORY_FISH_MOBS = [
 const STORY_BOSSES = {
   gojo:{n:'Годжо', hp:1.35, spd:1.05, ar:.3, rg:6, color:'#c084fc', body:'#1d4ed8', stroke:'#f3e8ff', eye:'#fef08a'},
   toji:{n:'Тоджи', hp:2.2, spd:.9, ar:0, rg:8, color:'#f8fafc', body:'#111827', stroke:'#f43f5e', eye:'#ef4444'},
+  sukuna:{n:'Сукуна', hp:3.2, spd:1.1, ar:.35, rg:10, color:'#f43f5e', body:'#111827', stroke:'#f43f5e', eye:'#fde047'},
   kikyo:{n:'Кикё • Первый держатель пальца', hp:1.8, spd:.85, ar:.25, rg:4, color:'#38bdf8', body:'#0c4a6e', stroke:'#7dd3fc', eye:'#f0f9ff'},
   whiteHolder:{n:'Держатель пальца', hp:2, spd:1, ar:.3, rg:6, color:'#e2e8f0', body:'#f8fafc', stroke:'#0f172a', eye:'#0f172a'},
   bossMahito:{n:'Махито', hp:2.4, spd:1.15, ar:.4, rg:10, color:'#f43f5e', body:'#450a0a', stroke:'#fda4af', eye:'#fef08a'},
@@ -1613,6 +1640,7 @@ const STORY_STAGES = [
 ];
 
 const AWAKENING_LOCATION = {n:'Бетонные платформы', bg1:'#292524', bg2:'#1c1917', bg3:'#44403c', path:'#a8a29e', concrete:true};
+const SUKUNA_LOCATION = {n:'Пробуждение Сукуны', bg1:'#3b0a0a', bg2:'#160306', bg3:'#000000', path:'#7f1d1d', sukuna:true};
 const AWAKENING_MOBS = {
   curse:{k:'curse', n:'Проклятие', hp:1, spd:40, rg:0, color:'#f43f5e', body:'#1e1b4b', stroke:'#f472b6', eye:'#fde047'},
   runner:{k:'runner', n:'Бегун', hp:.75, spd:54, rg:0, color:'#fb7185', body:'#3b1220', stroke:'#fda4af', eye:'#fff7ae'},
@@ -1642,8 +1670,16 @@ const AWAKENING_WAVES = [
   {mobs:{spirit:5,runner:5,tank:2,regen:2}},
   {mobs:{curse:5,runner:5,tank:2},boss:'toji'}
 ];
+const SUKUNA_WAVES = [
+  {mobs:{curse:4,runner:2}},
+  {mobs:{spirit:4,tank:1}},
+  {mobs:{tank:2,regen:2}},
+  {mobs:{curse:6,spirit:3}},
+  {mobs:{curse:4,runner:4,tank:2},boss:'sukuna'}
+];
 const AWAKENING_RAIDS = [
-  {id:1,n:'Бетонные платформы',description:'20 волн • финал: Тоджи',waves:AWAKENING_WAVES,location:AWAKENING_LOCATION}
+  {id:1,n:'Бетонные платформы',description:'20 волн • финал: Тоджи',waves:AWAKENING_WAVES,location:AWAKENING_LOCATION},
+  {id:2,n:'Пробуждение Сукуны',description:'5 волн • финал: Сукуна',waves:SUKUNA_WAVES,location:SUKUNA_LOCATION}
 ];
 const awakeningRaid = id => AWAKENING_RAIDS.find(r => r.id === id) || AWAKENING_RAIDS[0];
 
@@ -1684,7 +1720,7 @@ function renderAwakeningRaids() {
   const box = document.getElementById('raid-stages');
   if (!box || typeof AWAKENING_RAIDS === 'undefined') return;
   if (!st.raidCompleted || typeof st.raidCompleted !== 'object') st.raidCompleted = {};
-  if (!Number.isFinite(st.raidUnlocked)) st.raidUnlocked = 1;
+  if (!Number.isFinite(st.raidUnlocked)) st.raidUnlocked = 2;
   if (!Number.isFinite(st.raidSelected)) st.raidSelected = 1;
   box.innerHTML = AWAKENING_RAIDS.map(r => {
     const locked = r.id > st.raidUnlocked, done = !!st.raidCompleted[r.id], selected = st.raidSelected === r.id;
@@ -2565,12 +2601,64 @@ function drawDomainMap() {
   ctx.restore();
 }
 
+function drawSkull(x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = .8;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#111827';
+  ctx.beginPath(); ctx.arc(-r * .35, -r * .15, r * .22, 0, 7); ctx.arc(r * .35, -r * .15, r * .22, 0, 7); ctx.fill();
+  ctx.fillRect(-r * .35, r * .35, r * .7, r * .25);
+  ctx.restore();
+}
+
+function drawSukunaMap() {
+  const sky = ctx.createLinearGradient(0, 0, 0, LH);
+  sky.addColorStop(0, '#3b0a0a'); sky.addColorStop(.55, '#160306'); sky.addColorStop(1, '#000');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, LW, LH);
+  ctx.fillStyle = '#050508'; ctx.fillRect(0, LH - 58, LW, 58);
+  ctx.strokeStyle = 'rgba(56,189,248,.18)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    for (let x = 0; x <= LW; x += 20) {
+      const y = LH - 48 + i * 12 + Math.sin(x * .08 + tm * 2 + i) * 2;
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#0a0a0f';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70, 0); ctx.lineTo(45, LH); ctx.lineTo(0, LH); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(LW, 0); ctx.lineTo(LW - 70, 0); ctx.lineTo(LW - 45, LH); ctx.lineTo(LW, LH); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(127,29,29,.65)'; ctx.lineWidth = 22;
+  ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
+  ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 14;
+  ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
+  ctx.restore();
+  const cx = LW / 2, cy = LH * .42;
+  for (let i = 0; i < 18; i++) {
+    const a = i * 2.399, rr = 18 + (i % 5) * 9;
+    drawSkull(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * .55, 5 + (i % 3));
+  }
+  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - 24, cy - 38); ctx.lineTo(cx - 18, cy - 70); ctx.lineTo(cx + 18, cy - 70); ctx.lineTo(cx + 24, cy - 38); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f43f5e'; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc(cx - 7, cy - 56, 2, 0, 7); ctx.arc(cx + 7, cy - 56, 2, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  const spawn = cc(PT[0].c, PT[0].r);
+  ctx.save(); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(spawn.x, spawn.y, 15 + Math.sin(tm * 4) * 2, 0, 7); ctx.stroke(); ctx.restore();
+}
+
 function drawMap() {
   if (bt && bt.domain > 0) {
     drawDomainMap();
     return;
   }
   const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : st.md === 'boss' && bt ? awakeningRaid(st.raidSelected).location : null;
+  if (loc && loc.sukuna) {
+    drawSukunaMap();
+    return;
+  }
   const trail = !!(loc && loc.flowers), river = !!(loc && loc.river), beach = !!(loc && loc.beach), concrete = !!(loc && loc.concrete);
   const bg = ctx.createLinearGradient(0, 0, LW, LH);
   bg.addColorStop(0, loc ? loc.bg1 : '#171223');
@@ -3046,6 +3134,27 @@ function drawEffect(f) {
   ctx.restore();
 }
 
+function drawSukunaCutscene(c) {
+  const p = Math.min(1, c.time / c.duration), cx = LW / 2, cy = LH / 2;
+  ctx.save();
+  const bg = ctx.createLinearGradient(0, 0, 0, LH);
+  bg.addColorStop(0, '#3b0a0a'); bg.addColorStop(1, '#000');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, LW, LH);
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, LW, LH);
+  for (let i = 0; i < 10; i++) {
+    const a = i * 2.399;
+    drawSkull(cx + Math.cos(a) * 70, cy + Math.sin(a) * 35, 6 + (i % 3));
+  }
+  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - 28, cy - 20); ctx.lineTo(cx - 20, cy - 70); ctx.lineTo(cx + 20, cy - 70); ctx.lineTo(cx + 28, cy - 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.translate(cx, cy + 20); drawSukunaModel(); ctx.restore();
+  const lines = ['Сукуна: «Ты снова здесь?»', 'Годжо: «Я приду за тобой.»', 'Сукуна: «Тогда начнём.»'];
+  const line = lines[Math.min(lines.length - 1, Math.floor(p * lines.length))];
+  ctx.fillStyle = '#f8fafc'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(line, cx, LH - 18);
+  ctx.restore();
+}
+
 function drawGojoCutscene(c) {
   const p = Math.min(1, c.time / c.duration);
   const cx = LW / 2, cy = LH / 2;
@@ -3151,7 +3260,10 @@ function drw() {
 
   bt.pr.forEach(drawProjectile);
   bt.ef.forEach(drawEffect);
-  if (bt.cutscene) drawGojoCutscene(bt.cutscene);
+  if (bt.cutscene) {
+    if (bt.cutscene.type === 'sukuna') drawSukunaCutscene(bt.cutscene);
+    else drawGojoCutscene(bt.cutscene);
+  }
   if (bt.inspect && !bt.em.includes(bt.inspect)) bt.inspect = null;
   if (bt.inspect) {
     const e = bt.inspect, x = 8, y = 8, w = 220, h = 46;
