@@ -323,9 +323,9 @@ const GOJO_ABILITIES = [
 const getGojoAbilities = lv => GOJO_ABILITIES.filter(a => lv >= a.minLv);
 const AWAKENED_GOJO_ABILITIES = [
   {minLv:2, k:'red', name:'Reversal Red', color:'#ef4444', cd:5, aoe:true, radius:52},
-  {minLv:4, k:'blue', name:'Maximum Output Blue', color:'#38bdf8', cd:20, slow:4, execute:.25, radius:80, duration:5, pullSpeed:140, tick:.25, tickDamage:.12},
-  {minLv:6, k:'purple', name:'Hollow Purple 200%', color:'#a855f7', cd:60, map:true},
-  {minLv:7, k:'unlimited', name:'Unlimited Void', color:'#e2e8f0', cd:180, manual:true, stun:10, duration:10}
+  {minLv:4, k:'blue', name:'Maximum Output Blue', color:'#38bdf8', cd:15, slow:4, execute:.25, radius:80, duration:5, pullSpeed:140, tick:.25, tickDamage:.12},
+  {minLv:6, k:'purple', name:'Hollow Purple 200%', color:'#a855f7', cd:30, map:true},
+  {minLv:7, k:'unlimited', name:'Unlimited Void', color:'#e2e8f0', cd:60, manual:true, stun:10, duration:10}
 ];
 const getAwakenedGojoAbilities = lv => AWAKENED_GOJO_ABILITIES.filter(a => lv >= a.minLv);
 const getUnitAbilities = (sp, lv) => sp.id === 'gojoAwakened' ? getAwakenedGojoAbilities(lv) : getGojoAbilities(lv);
@@ -618,12 +618,6 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const LW = 420, LH = 260, CL = 46, OX = 3, OY = 15;
 const PT = [{c:0,r:0},{c:1,r:0},{c:1,r:3},{c:3,r:3},{c:3,r:1},{c:5,r:1},{c:5,r:3},{c:8,r:3}];
-const BASE_PT = PT.map(p => ({...p}));
-const DOMAIN_PT = [{c:0,r:4},{c:2,r:4},{c:2,r:1},{c:4,r:1},{c:4,r:4},{c:6,r:4},{c:6,r:0},{c:8,r:0}];
-const setDomainPath = active => {
-  const source = active ? DOMAIN_PT : BASE_PT;
-  PT.splice(0, PT.length, ...source.map(p => ({...p})));
-};
 let DPR = 1;
 function resizeCv() {
   DPR = Math.max(2, window.devicePixelRatio || 2);
@@ -1528,7 +1522,6 @@ function updShikigami(dt) {
 function stB() {
   if (aid) cancelAnimationFrame(aid);
   resizeCv();
-  setDomainPath(false);
   const storyStart = st.md === 'story' ? st.storyStage : 1;
   const raid = st.md === 'boss' ? awakeningRaid(st.raidSelected) : null;
   const autoStart = document.getElementById('aw') ? document.getElementById('aw').checked : true;
@@ -1539,7 +1532,7 @@ function stB() {
     raidId: raid ? raid.id : null,
     stageWave: 1, stageWaves: st.md === 'story' ? storyWaves(storyStart) : 1,
     sp: 1, ps: 0, sc: st.sq[0], st: null,
-    tw: [], em: [], pr: [], ef: [], dl: [], hd: [], bh: [], domain: 0, domainPath: false,
+    tw: [], em: [], pr: [], ef: [], dl: [], hd: [], bh: [], domain: 0,
     sq: [], stm: 0, wc: 0, ov: 0, cutscene: null, inspect: null,
     waveActive: st.md === 'story' || autoStart, waveRewarded: false
   };
@@ -1558,7 +1551,6 @@ function stB() {
 
 const exB = () => {
   if (aid) cancelAnimationFrame(aid);
-  setDomainPath(false);
   bt = null;
   go(st.md === 'story' ? 's-story' : st.md === 'boss' ? 's-raid' : st.md === 'test' ? 's-md' : 's-m');
 };
@@ -2087,8 +2079,6 @@ function useAwakenedGojoAbility(t, tg, ability) {
   }
   if (ability.k === 'unlimited') {
     bt.domain = ability.duration || 10;
-    bt.domainPath = true;
-    setDomainPath(true);
     bt.em.forEach(e => { e.st = Math.max(e.st || 0, bt.domain); });
     bt.ef.push({type:'void', x:LW / 2, y:LH / 2, r:Math.hypot(LW, LH), maxL:bt.domain, l:bt.domain, c:ability.color});
   }
@@ -2241,10 +2231,6 @@ function upd(dt) {
   if (bt.domain > 0) {
     bt.domain = Math.max(0, bt.domain - dt);
     bt.em.forEach(e => { e.st = Math.max(e.st || 0, bt.domain); });
-    if (bt.domain === 0 && bt.domainPath) {
-      bt.domainPath = false;
-      setDomainPath(false);
-    }
   }
   if (bt.sq.length) {
     bt.stm -= dt;
@@ -2882,7 +2868,7 @@ function drawEffect(f) {
     ctx.globalAlpha = fade;
     ctx.fillStyle = 'rgba(9,13,22,.78)';
     ctx.fillRect(0, 0, LW, LH);
-    const grow = Math.min(1, pr * 5), ringR = 50 + grow * 90;
+    const grow = Math.min(1, pr * 5), ringR = 34 + grow * 20;
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 5;
     ctx.shadowColor = '#fde047';
@@ -2897,7 +2883,7 @@ function drawEffect(f) {
     ctx.lineWidth = 2;
     for (let k = 0; k < 6; k++) {
       const a = tm * 2 + k * Math.PI / 3;
-      ctx.beginPath(); ctx.arc(f.x, f.y, 30 + k * 6, a, a + .7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(f.x, f.y, 28 + k * 4, a, a + .7); ctx.stroke();
     }
     ctx.fillStyle = '#fff';
     ctx.font = '800 16px sans-serif';
