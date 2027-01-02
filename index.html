@@ -618,6 +618,12 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const LW = 420, LH = 260, CL = 46, OX = 3, OY = 15;
 const PT = [{c:0,r:0},{c:1,r:0},{c:1,r:3},{c:3,r:3},{c:3,r:1},{c:5,r:1},{c:5,r:3},{c:8,r:3}];
+const BASE_PT = PT.map(p => ({...p}));
+const DOMAIN_PT = [{c:0,r:4},{c:2,r:4},{c:2,r:1},{c:4,r:1},{c:4,r:4},{c:6,r:4},{c:6,r:0},{c:8,r:0}];
+const setDomainPath = active => {
+  const source = active ? DOMAIN_PT : BASE_PT;
+  PT.splice(0, PT.length, ...source.map(p => ({...p})));
+};
 let DPR = 1;
 function resizeCv() {
   DPR = Math.max(2, window.devicePixelRatio || 2);
@@ -1522,6 +1528,7 @@ function updShikigami(dt) {
 function stB() {
   if (aid) cancelAnimationFrame(aid);
   resizeCv();
+  setDomainPath(false);
   const storyStart = st.md === 'story' ? st.storyStage : 1;
   const raid = st.md === 'boss' ? awakeningRaid(st.raidSelected) : null;
   const autoStart = document.getElementById('aw') ? document.getElementById('aw').checked : true;
@@ -1532,7 +1539,7 @@ function stB() {
     raidId: raid ? raid.id : null,
     stageWave: 1, stageWaves: st.md === 'story' ? storyWaves(storyStart) : 1,
     sp: 1, ps: 0, sc: st.sq[0], st: null,
-    tw: [], em: [], pr: [], ef: [], dl: [], hd: [], bh: [], domain: 0,
+    tw: [], em: [], pr: [], ef: [], dl: [], hd: [], bh: [], domain: 0, domainPath: false,
     sq: [], stm: 0, wc: 0, ov: 0, cutscene: null, inspect: null,
     waveActive: st.md === 'story' || autoStart, waveRewarded: false
   };
@@ -1551,6 +1558,7 @@ function stB() {
 
 const exB = () => {
   if (aid) cancelAnimationFrame(aid);
+  setDomainPath(false);
   bt = null;
   go(st.md === 'story' ? 's-story' : st.md === 'boss' ? 's-raid' : st.md === 'test' ? 's-md' : 's-m');
 };
@@ -1924,7 +1932,7 @@ function bUi(force) {
   document.getElementById('b-lv').textContent = bt.lv;
   document.getElementById('b-wv-label').textContent = st.md === 'story' ? `Этап ${bt.wv} • волна` : st.md === 'boss' ? 'Волна рейда' : 'Волна';
   document.getElementById('b-wv').textContent = st.md === 'story' ? `${bt.stageWave || 1}/${bt.stageWaves || 1}` : (st.md === 'endless' || st.md === 'test') ? bt.wv + '/∞' : bt.wv + '/' + bt.mw;
-  document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : st.md === 'boss' ? `Пробуждение • ${awakeningRaid(st.raidSelected).n}` : MODE_NAMES[st.md];
+  document.getElementById('b-ml').textContent = bt.domain > 0 ? 'Бесконечная пустота' : st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : st.md === 'boss' ? `Пробуждение • ${awakeningRaid(st.raidSelected).n}` : MODE_NAMES[st.md];
   document.getElementById('aw-label').textContent = st.md === 'story' ? 'Лёгкие волны этапа' : 'Авто-старт волн';
   document.getElementById('aw').disabled = st.md === 'story';
   document.getElementById('b-next').textContent = st.md === 'story' ? 'След. этап' : bt.waveActive === false && !bt.waveRewarded ? 'Начать волну' : 'След. волна';
@@ -2079,6 +2087,8 @@ function useAwakenedGojoAbility(t, tg, ability) {
   }
   if (ability.k === 'unlimited') {
     bt.domain = ability.duration || 10;
+    bt.domainPath = true;
+    setDomainPath(true);
     bt.em.forEach(e => { e.st = Math.max(e.st || 0, bt.domain); });
     bt.ef.push({type:'void', x:LW / 2, y:LH / 2, r:Math.hypot(LW, LH), maxL:bt.domain, l:bt.domain, c:ability.color});
   }
@@ -2231,6 +2241,10 @@ function upd(dt) {
   if (bt.domain > 0) {
     bt.domain = Math.max(0, bt.domain - dt);
     bt.em.forEach(e => { e.st = Math.max(e.st || 0, bt.domain); });
+    if (bt.domain === 0 && bt.domainPath) {
+      bt.domainPath = false;
+      setDomainPath(false);
+    }
   }
   if (bt.sq.length) {
     bt.stm -= dt;
@@ -2513,7 +2527,40 @@ function drawConcreteColumn(x, y) {
   ctx.restore();
 }
 
+function drawDomainMap() {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, LW, LH);
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 9; c++) {
+      const x = OX + c * CL, y = OY + r * CL, p = isP(c, r);
+      const tile = ctx.createLinearGradient(x, y, x + CL, y + CL);
+      if (p) { tile.addColorStop(0, '#3b0764'); tile.addColorStop(1, '#1e1b4b'); }
+      else { tile.addColorStop(0, (c + r) % 2 ? '#050508' : '#0a0a12'); tile.addColorStop(1, '#000'); }
+      ctx.fillStyle = tile;
+      ctx.beginPath(); ctx.roundRect(x + 2, y + 2, 42, 42, 8); ctx.fill();
+      ctx.strokeStyle = p ? 'rgba(168,85,247,.35)' : 'rgba(88,28,135,.18)';
+      ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(168,85,247,.25)'; ctx.lineWidth = 26;
+  ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
+  ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 14; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 18;
+  ctx.beginPath(); PT.forEach((pt, i) => { const p = cc(pt.c, pt.r); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke();
+  ctx.restore();
+  const spawn = cc(PT[0].c, PT[0].r);
+  ctx.save();
+  ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(spawn.x, spawn.y, 15 + Math.sin(tm * 4) * 2, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+
 function drawMap() {
+  if (bt && bt.domain > 0) {
+    drawDomainMap();
+    return;
+  }
   const loc = st.md === 'story' && bt ? storyLocation(bt.wv) : st.md === 'boss' && bt ? awakeningRaid(st.raidSelected).location : null;
   const trail = !!(loc && loc.flowers), river = !!(loc && loc.river), beach = !!(loc && loc.beach), concrete = !!(loc && loc.concrete);
   const bg = ctx.createLinearGradient(0, 0, LW, LH);
@@ -2850,7 +2897,7 @@ function drawEffect(f) {
     ctx.lineWidth = 2;
     for (let k = 0; k < 6; k++) {
       const a = tm * 2 + k * Math.PI / 3;
-      ctx.beginPath(); ctx.arc(f.x, f.y, ringR * (1.1 + k * .08), a, a + .7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(f.x, f.y, 30 + k * 6, a, a + .7); ctx.stroke();
     }
     ctx.fillStyle = '#fff';
     ctx.font = '800 16px sans-serif';
