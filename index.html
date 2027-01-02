@@ -1178,11 +1178,15 @@ function drawSukunaModel() {
   ctx.save();
   ctx.scale(1.05, 1.05);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.fillStyle = '#111827'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.2;
+  ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(-12,20); ctx.lineTo(-8,-6); ctx.lineTo(8,-6); ctx.lineTo(12,20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-8,2); ctx.lineTo(8,2); ctx.stroke();
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.ellipse(0,-7,9,3,0,0,7); ctx.fill();
   ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.ellipse(0,-15,7,8,0,0,7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#090d16';
+  ctx.fillStyle = '#f472b6';
   ctx.beginPath(); ctx.moveTo(-8,-17); ctx.lineTo(-10,-27); ctx.lineTo(-4,-23); ctx.lineTo(0,-30); ctx.lineTo(4,-23); ctx.lineTo(10,-27); ctx.lineTo(8,-17); ctx.quadraticCurveTo(0,-24,-8,-17); ctx.fill();
   ctx.fillStyle = '#f43f5e'; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 8;
   ctx.beginPath(); ctx.arc(-3,-15,1.6,0,7); ctx.arc(3,-15,1.6,0,7); ctx.fill();
@@ -1670,16 +1674,16 @@ const AWAKENING_WAVES = [
   {mobs:{spirit:5,runner:5,tank:2,regen:2}},
   {mobs:{curse:5,runner:5,tank:2},boss:'toji'}
 ];
-const SUKUNA_WAVES = [
-  {mobs:{curse:4,runner:2}},
-  {mobs:{spirit:4,tank:1}},
-  {mobs:{tank:2,regen:2}},
-  {mobs:{curse:6,spirit:3}},
-  {mobs:{curse:4,runner:4,tank:2},boss:'sukuna'}
-];
+const SUKUNA_WAVES = Array.from({length:20}, (_, i) => {
+  const w = i + 1, config = {mobs:{curse:3 + Math.floor(w / 3),runner:1 + Math.floor(w / 4)}};
+  if (w % 3 === 0) config.mobs.tank = 1 + Math.floor(w / 5);
+  if (w % 4 === 0) config.mobs.spirit = 1 + Math.floor(w / 4);
+  if (w === 20) config.boss = 'sukuna';
+  return config;
+});
 const AWAKENING_RAIDS = [
   {id:1,n:'Бетонные платформы',description:'20 волн • финал: Тоджи',waves:AWAKENING_WAVES,location:AWAKENING_LOCATION},
-  {id:2,n:'Пробуждение Сукуны',description:'5 волн • финал: Сукуна',waves:SUKUNA_WAVES,location:SUKUNA_LOCATION}
+  {id:2,n:'Пробуждение Сукуны',description:'20 волн • финал: Сукуна',waves:SUKUNA_WAVES,location:SUKUNA_LOCATION}
 ];
 const awakeningRaid = id => AWAKENING_RAIDS.find(r => r.id === id) || AWAKENING_RAIDS[0];
 
@@ -2201,6 +2205,26 @@ function updateBossAbility(e, dt) {
     e.tojiTm = 6;
     return;
   }
+  if (e.kind === 'sukuna') {
+    const ratio = e.hp / (e.mh || 1);
+    if (!e.fugaUsed && ratio <= .75) {
+      const target = bt.tw.slice().sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
+      if (target) {
+        e.fugaUsed = true;
+        bt.pr.push({x:e.x, y:e.y, tg:target, dmg:0, id:'fuga', cl:'#fb923c', radius:20, owner:e});
+        bt.ef.push({type:'flow', x:e.x, y:e.y, r:26, maxL:.5, l:.5, c:'#fb923c'});
+        return;
+      }
+    }
+    if (!e.domainUsed && ratio <= .5) {
+      e.domainUsed = true;
+      bt.tw.forEach(t => { t.stun = Math.max(t.stun || 0, 6); });
+      bt.hd.forEach(h => { h.stun = Math.max(h.stun || 0, 6); });
+      bt.ef.push({type:'grimoire', x:LW / 2, y:LH / 2, r:Math.hypot(LW, LH), maxL:6, l:6, c:'#f43f5e'});
+      return;
+    }
+    return;
+  }
   if (e.kind !== 'dagon') return;
   if (e.spawnTm === undefined) e.spawnTm = 5;
   if (e.waveTm === undefined) e.waveTm = 8;
@@ -2402,6 +2426,24 @@ function upd(dt) {
 
   for (let i = bt.pr.length - 1; i >= 0; i--) {
     const p = bt.pr[i];
+    if (p.id === 'fuga') {
+      if (!bt.tw.includes(p.tg)) { bt.pr.splice(i, 1); continue; }
+      const dx = p.tg.x - p.x, dy = p.tg.y - p.y, ds = Math.hypot(dx, dy);
+      if (ds <= 300 * dt) {
+        const target = p.tg;
+        bt.tw = bt.tw.filter(t => t !== target);
+        if (bt.st === target) bt.st = null;
+        if (target.sp.id === 'megumi') bt.hd = bt.hd.filter(h => h.owner !== target);
+        bt.tw.forEach(t => { t.stun = Math.max(t.stun || 0, 4); });
+        bt.hd.forEach(h => { h.stun = Math.max(h.stun || 0, 4); });
+        bt.ef.push({type:'fugaBlast', x:target.x, y:target.y, r:Math.hypot(LW, LH), maxL:1, l:1, c:'#fb923c'});
+        bt.pr.splice(i, 1);
+      } else {
+        p.x += (dx / ds) * 300 * dt;
+        p.y += (dy / ds) * 300 * dt;
+      }
+      continue;
+    }
     if (p.id === 'bossShot') {
       if (!bt.tw.includes(p.tg)) { bt.pr.splice(i, 1); continue; }
       const dx = p.tg.x - p.x, dy = p.tg.y - p.y, ds = Math.hypot(dx, dy);
@@ -2843,6 +2885,22 @@ function drawProjectile(p) {
     ctx.restore();
     return;
   }
+  if (p.id === 'fuga') {
+    ctx.globalAlpha = .35;
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#fb923c';
+    ctx.shadowBlur = 20;
+    ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-6, 0); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -8); ctx.lineTo(-4, 0); ctx.lineTo(-8, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill();
+    ctx.restore();
+    return;
+  }
   ctx.globalAlpha = .35;
   ctx.strokeStyle = p.cl;
   ctx.lineWidth = size;
@@ -2971,6 +3029,44 @@ function drawEffect(f) {
     }
     ctx.fillStyle = '#f3e8ff';
     ctx.beginPath(); ctx.arc(f.x, f.y, 4 + 18 * fade, 0, 7); ctx.fill();
+    ctx.restore();
+    return;
+  }
+  if (f.type === 'fugaBlast') {
+    const fade = Math.max(0, 1 - pr);
+    ctx.fillStyle = `rgba(251,146,60,${.25 * fade})`;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 5;
+    ctx.shadowColor = '#fb923c';
+    ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.arc(f.x, f.y, pr * f.r, 0, 7); ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  if (f.type === 'grimoire') {
+    const fade = Math.max(0, 1 - pr);
+    ctx.fillStyle = `rgba(127,29,29,${.35 * fade})`;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.strokeStyle = '#f43f5e';
+    ctx.shadowColor = '#f43f5e';
+    ctx.shadowBlur = 18;
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 47 + pr * 300) % (LW + 120) - 60, y = (i * 31) % LH;
+      ctx.globalAlpha = fade * (.4 + (i % 3) * .2);
+      ctx.lineWidth = 2 + (i % 2);
+      ctx.beginPath(); ctx.moveTo(x - 40, y - 30); ctx.lineTo(x + 40, y + 30); ctx.stroke();
+    }
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = '#111827';
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(f.x - 30, f.y - 20, 60, 40, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(f.x - 22, f.y - 12 + i * 8); ctx.lineTo(f.x + 22, f.y - 12 + i * 8); ctx.stroke();
+    }
     ctx.restore();
     return;
   }
