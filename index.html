@@ -52,6 +52,7 @@ body{margin:0;background:#0f172a;color:#111827;display:flex;justify-content:cent
 .inv-check{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid #fff}
 .inv-avatar{display:block;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.16)}
 .inv-avatar svg{width:100%;height:100%;display:block}
+.inv-empty{display:flex;align-items:center;justify-content:center;background:#111827;color:#64748b;font-size:24px;font-weight:700}
 .inv-name{display:block;font-size:10px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inv-count{position:absolute;left:5px;top:5px;background:rgba(0,0,0,.55);border-radius:99px;padding:1px 5px;font-size:9px;font-weight:700}
 .inv-details{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-top:10px}
@@ -353,7 +354,7 @@ const AWAKENING_RAID_COUNT = 1;
 
 function applyAwakenedGojo() {
   st.gojoAwakened = true;
-  st.own.gojo = Math.max(1, st.own.gojo || 0);
+  st.own.gojo = 0;
   st.own.gojoAwakened = 1;
   st.sq = st.sq.map(id => id === 'gojo' ? 'gojoAwakened' : id);
   if (!st.sq.includes('gojoAwakened') && st.sq.length < 4) st.sq.push('gojoAwakened');
@@ -550,10 +551,10 @@ function renderInventoryDetails() {
   const dmgLabel = c.id === 'megumi' ? 'Сила теней' : 'Урон';
   const spdLabel = c.id === 'megumi' ? 'Призыв: 4.5–8с' : 'Скор: ' + c.spd;
   return `<div class="ct">
-    <div class="av">${svg(c.id)}</div>
+    ${cnt ? `<div class="av">${svg(c.id)}</div>` : '<div class="av inv-empty">?</div>'}
     <div><b>${c.n}</b><br><span class="rp ${r.c}">${r.n}</span></div>
   </div>
-  <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.rl} • ${dmgLabel}:${c.dmg} • ${spdLabel} • Цена:${c.cost}</div>
+  <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.rl} • ${dmgLabel}:${c.dmg} • ${spdLabel} • Цена:${c.cost} • Есть:${cnt}</div>
   <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.ds}</div>
   ${c.id === 'megumi' ? renderShikiPills(5) : ''}
   <div class="cs">
@@ -568,21 +569,25 @@ function ui() {
   document.getElementById('g-t').textContent =
   document.getElementById('gt2').textContent =
   document.getElementById('i-tal').textContent = st.tal;
-  document.getElementById('m-u').textContent = Object.entries(st.own).filter(([id, count]) => count > 0 && (id !== 'gojoAwakened' || !st.own.gojo)).length;
+  document.getElementById('m-u').textContent = Object.values(st.own).filter(v => v > 0).length;
   document.getElementById('i-c').textContent =
   document.getElementById('is-c').textContent = st.sq.length;
   document.getElementById('m-md').textContent = 'Режим: ' + MODE_NAMES[st.md];
   document.getElementById('m-sq').innerHTML = st.sq.map(id => `<span class="pill"><span style="width:14px;height:14px;border-radius:4px;overflow:hidden;display:inline-block">${svg(id)}</span>${CH.find(x => x.id === id).n}</span>`).join('');
 
-  const invUnits = CH.filter(c => c.id !== 'gojoAwakened' || st.gojoAwakened || st.own.gojoAwakened > 0);
+  const invUnits = CH.filter(c => {
+    if (c.id === 'gojo') return !(st.gojoAwakened || st.own.gojoAwakened > 0);
+    if (c.id === 'gojoAwakened') return st.gojoAwakened || st.own.gojoAwakened > 0;
+    return true;
+  }).sort((a, b) => b.ri - a.ri || a.n.localeCompare(b.n, 'ru'));
   if (!invUnits.some(c => c.id === invSelected)) invSelected = invUnits[0].id;
   document.getElementById('in-l').innerHTML = invUnits.map(c => {
     const cnt = st.own[c.id] || 0, ins = st.sq.includes(c.id);
     return `<button class="inv-slot ${invSelected === c.id ? 'sel' : ''} ${cnt ? '' : 'locked'}" style="background:${INV_BG[c.ri]}" onclick="selectInvUnit('${c.id}')">
       ${ins ? '<span class="inv-check">✓</span>' : ''}
-      <span class="inv-avatar">${svg(c.id)}</span>
+      ${cnt ? `<span class="inv-avatar">${svg(c.id)}</span>` : '<span class="inv-avatar inv-empty">?</span>'}
       <span class="inv-name">${c.n}</span>
-      ${cnt > 1 ? `<span class="inv-count">x${cnt}</span>` : ''}
+      ${cnt ? `<span class="inv-count">x${cnt}</span>` : ''}
     </button>`;
   }).join('');
   document.getElementById('in-details').innerHTML = `<div class="inv-details">${renderInventoryDetails()}</div>`;
