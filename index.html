@@ -308,7 +308,7 @@ const CH = [
   {id:'itadori', n:'Итадори',        ri:3, cost:110, dmg:54,  spd:2,    rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:4, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
   {id:'gojo',    n:'Годжо',          ri:5, cost:240, dmg:175, spd:1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синий, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с): всасывает врагов и наносит урон • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'},
-  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: синий вихрь вращается вокруг Годжо по часовой стрелке • Ур.6 Hollow Purple 200%: урон по всей карте • Ур.7 Unlimited Void: оглушение карты вручную'}
+  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: синий вихрь вращается вокруг Годжо по часовой стрелке и засасывает врагов в зону • Ур.6 Hollow Purple 200%: урон по всей карте • Ур.7 Unlimited Void: оглушение карты вручную'}
 ];
 
 const isGojoUnit = id => id === 'gojo' || id === 'gojoAwakened';
@@ -2707,12 +2707,12 @@ function drawBlueVortex(h) {
   ctx.save();
   ctx.translate(h.x, h.y);
   ctx.globalAlpha = Math.min(1, h.l * 2);
-  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * .55);
-  glow.addColorStop(0, 'rgba(9,13,22,.85)');
-  glow.addColorStop(.45, 'rgba(56,189,248,.55)');
-  glow.addColorStop(1, 'rgba(56,189,248,0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(56,189,248,.07)';
+  ctx.strokeStyle = 'rgba(56,189,248,.45)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.setLineDash([]);
   ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 2;
   ctx.shadowColor = '#38bdf8';
@@ -2729,6 +2729,15 @@ function drawBlueVortex(h) {
     const dist = r * (.9 - (k % 3) * .18);
     ctx.beginPath(); ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, 1.5, 0, 7); ctx.fill();
   }
+  const ballR = Math.max(9, r * .16);
+  const ball = ctx.createRadialGradient(-ballR * .35, -ballR * .35, 1, 0, 0, ballR);
+  ball.addColorStop(0, '#e0f2fe');
+  ball.addColorStop(.35, '#38bdf8');
+  ball.addColorStop(1, '#0369a1');
+  ctx.fillStyle = ball;
+  ctx.shadowColor = '#38bdf8';
+  ctx.shadowBlur = 20;
+  ctx.beginPath(); ctx.arc(0, 0, ballR, 0, 7); ctx.fill();
   ctx.restore();
 }
 
