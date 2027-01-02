@@ -123,6 +123,7 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
     <div class="md sel" id="md-story" onclick="sMd('story')"><div class="md-h"><span>Стори</span><span class="tag">15 этапов</span></div><div style="font-size:12px;color:#d1d5db">Новые локации на 5, 10, 15 • разные мобы и боссы</div></div>
     <div class="md" id="md-endless" onclick="sMd('endless')"><div class="md-h"><span>Бесконечный</span><span class="tag">∞ волн</span></div><div style="font-size:12px;color:#d1d5db">Нарастающий натиск • +20 талисм./волна</div></div>
     <div class="md" id="md-boss" onclick="sMd('boss')"><div class="md-h"><span>Пробуждение</span><span class="tag">1 рейд</span></div><div style="font-size:12px;color:#d1d5db">Выбери рейд • бетонные платформы • +1 кристалл</div></div>
+    <div class="md" id="md-test" onclick="sMd('test')"><div class="md-h"><span>Тест</span><span class="tag">20 000 энергии</span></div><div style="font-size:12px;color:#d1d5db">Тестовый режим • бесконечные волны • энергия при старте 20 000</div></div>
   </div>
   <div class="cnt">
     <button class="out" style="width:100%;margin-bottom:8px" onclick="go('s-awaken')">Пробуждение • <span id="md-aw-c">30</span> крист.</button>
@@ -347,7 +348,7 @@ let st = {
   as: {}
 };
 
-const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Пробуждение'};
+const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'Пробуждение', test:'Тест'};
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
 const GOJO_AWAKENING_COST = 30;
 const AWAKENING_RAID_COUNT = 1;
@@ -1525,7 +1526,7 @@ function stB() {
   const raid = st.md === 'boss' ? awakeningRaid(st.raidSelected) : null;
   const autoStart = document.getElementById('aw') ? document.getElementById('aw').checked : true;
   bt = {
-    en: 400, lv: VEIL_MAX_HP, wv: storyStart,
+    en: st.md === 'test' ? 20000 : 400, lv: VEIL_MAX_HP, wv: storyStart,
     mw: st.md === 'story' ? 15 : st.md === 'boss' ? (raid ? raid.waves.length : 20) : 999,
     storySingle: st.md === 'story',
     raidId: raid ? raid.id : null,
@@ -1551,7 +1552,7 @@ function stB() {
 const exB = () => {
   if (aid) cancelAnimationFrame(aid);
   bt = null;
-  go(st.md === 'story' ? 's-story' : st.md === 'boss' ? 's-raid' : 's-m');
+  go(st.md === 'story' ? 's-story' : st.md === 'boss' ? 's-raid' : st.md === 'test' ? 's-md' : 's-m');
 };
 const tgS = () => {
   if (!bt) return;
@@ -1922,7 +1923,7 @@ function bUi(force) {
   document.getElementById('b-en').textContent = bt.en;
   document.getElementById('b-lv').textContent = bt.lv;
   document.getElementById('b-wv-label').textContent = st.md === 'story' ? `Этап ${bt.wv} • волна` : st.md === 'boss' ? 'Волна рейда' : 'Волна';
-  document.getElementById('b-wv').textContent = st.md === 'story' ? `${bt.stageWave || 1}/${bt.stageWaves || 1}` : st.md === 'endless' ? bt.wv + '/∞' : bt.wv + '/' + bt.mw;
+  document.getElementById('b-wv').textContent = st.md === 'story' ? `${bt.stageWave || 1}/${bt.stageWaves || 1}` : (st.md === 'endless' || st.md === 'test') ? bt.wv + '/∞' : bt.wv + '/' + bt.mw;
   document.getElementById('b-ml').textContent = st.md === 'story' ? `Стори • ${storyLocation(bt.wv).n}` : st.md === 'boss' ? `Пробуждение • ${awakeningRaid(st.raidSelected).n}` : MODE_NAMES[st.md];
   document.getElementById('aw-label').textContent = st.md === 'story' ? 'Лёгкие волны этапа' : 'Авто-старт волн';
   document.getElementById('aw').disabled = st.md === 'story';
