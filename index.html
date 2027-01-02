@@ -2220,7 +2220,7 @@ function updateBossAbility(e, dt) {
       e.domainUsed = true;
       bt.tw.forEach(t => { t.stun = Math.max(t.stun || 0, 6); });
       bt.hd.forEach(h => { h.stun = Math.max(h.stun || 0, 6); });
-      bt.ef.push({type:'grimoire', x:LW / 2, y:LH / 2, r:Math.hypot(LW, LH), maxL:6, l:6, c:'#f43f5e'});
+      bt.ef.push({type:'tombOfEvil', x:LW / 2, y:LH / 2, r:Math.hypot(LW, LH), maxL:6, l:6, c:'#f43f5e'});
       return;
     }
     return;
@@ -3044,7 +3044,7 @@ function drawEffect(f) {
     ctx.restore();
     return;
   }
-  if (f.type === 'grimoire') {
+  if (f.type === 'tombOfEvil') {
     const fade = Math.max(0, 1 - pr);
     ctx.fillStyle = `rgba(127,29,29,${.35 * fade})`;
     ctx.fillRect(0, 0, LW, LH);
@@ -3067,6 +3067,12 @@ function drawEffect(f) {
     for (let i = 0; i < 4; i++) {
       ctx.beginPath(); ctx.moveTo(f.x - 22, f.y - 12 + i * 8); ctx.lineTo(f.x + 22, f.y - 12 + i * 8); ctx.stroke();
     }
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = '#f43f5e';
+    ctx.shadowBlur = 12;
+    ctx.fillText('ГРОБНИЦА ЗЛА', LW / 2, 30);
     ctx.restore();
     return;
   }
