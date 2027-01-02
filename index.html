@@ -2163,6 +2163,7 @@ function updateBossAbility(e, dt) {
 
 function updateBlackHoles(dt) {
   if (!bt.bh) bt.bh = [];
+  bt.em.forEach(e => { e.vortex = null; });
   for (let i = bt.bh.length - 1; i >= 0; i--) {
     const h = bt.bh[i], radius = h.r || 72;
     h.l -= dt;
@@ -2184,6 +2185,7 @@ function updateBlackHoles(dt) {
       const dx = h.x - e.x, dy = h.y - e.y, dist = Math.hypot(dx, dy) || 1;
       if (dist > radius) return;
       if (h.kind === 'vortex') {
+        e.vortex = h;
         e.sl = Math.max(e.sl || 0, h.slow || 0);
         if (h.execute && e.hp / (e.mh || 1) <= h.execute) {
           dmgE(e, e.hp + 1, true);
@@ -2194,6 +2196,14 @@ function updateBlackHoles(dt) {
       if (step > 0) {
         e.x += (dx / dist) * step;
         e.y += (dy / dist) * step;
+      }
+      if (h.kind === 'vortex') {
+        const a = Math.atan2(e.y - h.y, e.x - h.x) + dt * 5;
+        const nr = Math.hypot(e.x - h.x, e.y - h.y);
+        if (nr > 2) {
+          e.x = h.x + Math.cos(a) * nr;
+          e.y = h.y + Math.sin(a) * nr;
+        }
       }
     });
     h.tick -= dt;
@@ -2236,6 +2246,7 @@ function upd(dt) {
     if (e.sl > 0) e.sl -= dt;
     if (e.gojoSlow > 0) e.gojoSlow -= dt;
     if (e.st > 0) { e.st -= dt; continue; }
+    if (e.vortex) continue;
     updateBossAbility(e, dt);
     if (e.follow) {
       if (!bt.em.includes(e.follow)) e.follow = null;
