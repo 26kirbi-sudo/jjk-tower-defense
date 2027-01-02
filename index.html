@@ -45,6 +45,16 @@ body{margin:0;background:#0f172a;color:#111827;display:flex;justify-content:cent
 .cc{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px}
 .ct{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .av{width:50px;height:50px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;padding:10px;border-radius:14px;background:#1f2937}
+.inv-slot{position:relative;border:2px solid transparent;border-radius:12px;padding:6px;color:#fff;cursor:pointer;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.18);min-width:0;font-family:inherit}
+.inv-slot.sel{border-color:#fbbf24}
+.inv-slot.locked{filter:grayscale(.75);opacity:.55}
+.inv-check{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid #fff}
+.inv-avatar{display:block;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.16)}
+.inv-avatar svg{width:100%;height:100%;display:block}
+.inv-name{display:block;font-size:10px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv-count{position:absolute;left:5px;top:5px;background:rgba(0,0,0,.55);border-radius:99px;padding:1px 5px;font-size:9px;font-weight:700}
+.inv-details{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-top:10px}
 .cs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
 .ch{background:#f1f5f9;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:600}
 .sh-row{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 8px}
@@ -164,7 +174,8 @@ canvas{width:100%;height:auto;background:#13101c;border-radius:14px;display:bloc
   </div>
   <div class="cnt">
     <button class="btn c" style="padding:9px;font-size:13px" onclick="go('s-md')">К выбору режима</button>
-    <div id="in-l"></div>
+    <div id="in-l" class="inv-grid"></div>
+    <div id="in-details"></div>
   </div>
 </div>
 
@@ -269,6 +280,17 @@ const RAR = [
 ];
 
 const GACHA_RAR = RAR.filter(r => r.k !== 'awakened');
+
+const INV_BG = {
+  0:'linear-gradient(135deg,#64748b,#334155)',
+  1:'linear-gradient(135deg,#38bdf8,#0284c7)',
+  2:'linear-gradient(135deg,#a855f7,#6d28d9)',
+  3:'linear-gradient(135deg,#fbbf24,#d97706)',
+  4:'linear-gradient(135deg,#fb7185,#be123c)',
+  5:'linear-gradient(135deg,#22d3ee,#0369a1)',
+  6:'linear-gradient(135deg,#a855f7,#3b82f6)'
+};
+let invSelected = 'student';
 
 const SHIKI = [
   {lv:1, k:'hound',    n:'Псы',     full:'Божественные псы', cd:4.5, max:4},
@@ -517,6 +539,30 @@ function awakenGojo() {
   tst('Объединение завершено: получен Пробуждённый Годжо!');
 }
 
+function selectInvUnit(id) {
+  invSelected = id;
+  ui();
+}
+
+function renderInventoryDetails() {
+  const c = CH.find(x => x.id === invSelected) || CH[0];
+  const cnt = st.own[c.id] || 0, ins = st.sq.includes(c.id), r = RAR[c.ri];
+  const dmgLabel = c.id === 'megumi' ? 'Сила теней' : 'Урон';
+  const spdLabel = c.id === 'megumi' ? 'Призыв: 4.5–8с' : 'Скор: ' + c.spd;
+  return `<div class="ct">
+    <div class="av">${svg(c.id)}</div>
+    <div><b>${c.n}</b><br><span class="rp ${r.c}">${r.n}</span></div>
+  </div>
+  <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.rl} • ${dmgLabel}:${c.dmg} • ${spdLabel} • Цена:${c.cost}</div>
+  <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.ds}</div>
+  ${c.id === 'megumi' ? renderShikiPills(5) : ''}
+  <div class="cs">
+    <span class="ch">Макс.ур:${c.maxLv || MAX_LV}</span>
+    ${c.id === 'gojo' || c.id === 'gojoAwakened' ? `<span class="ch" style="background:#e9d5ff;color:#7e22ce">${c.id === 'gojoAwakened' ? 'Пробужденная форма' : 'Обычная форма'}</span>` : ''}
+  </div>
+  ${!cnt ? '<button class="bsq lk" disabled>Не открыт</button>' : ins ? `<button class="bsq in" onclick="tgSq('${c.id}')">Убрать из отряда</button>` : `<button class="bsq out" onclick="tgSq('${c.id}')">В отряд</button>`}`;
+}
+
 function ui() {
   document.getElementById('m-t').textContent =
   document.getElementById('g-t').textContent =
@@ -528,31 +574,18 @@ function ui() {
   document.getElementById('m-md').textContent = 'Режим: ' + MODE_NAMES[st.md];
   document.getElementById('m-sq').innerHTML = st.sq.map(id => `<span class="pill"><span style="width:14px;height:14px;border-radius:4px;overflow:hidden;display:inline-block">${svg(id)}</span>${CH.find(x => x.id === id).n}</span>`).join('');
 
-  document.getElementById('in-l').innerHTML = CH.filter(c => {
-    if (c.id === 'gojo') return true;
-    if (c.id === 'gojoAwakened') return st.gojoAwakened || st.own.gojoAwakened > 0;
-    return true;
-  }).map(c => {
-    const cnt = st.own[c.id], ins = st.sq.includes(c.id), r = RAR[c.ri];
-    const dmgLabel = c.id === 'megumi' ? 'Сила теней' : 'Урон';
-    const spdLabel = c.id === 'megumi' ? 'Призыв: 4.5–8с' : 'Скор: ' + c.spd;
-    return `<div class="cc" style="opacity:${cnt ? 1 : .6}">
-      <div class="ct">
-        <div class="av">${svg(c.id)}</div>
-        <div><b>${c.n} ${cnt > 1 ? '(x' + cnt + ')' : ''}</b><br><span class="rp ${r.c}">${r.n}</span></div>
-      </div>
-      <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.rl} • ${c.ds}</div>
-      ${c.id === 'megumi' ? renderShikiPills(5) : ''}
-      <div class="cs">
-        <span class="ch">Цена:${c.cost}</span>
-        <span class="ch">${dmgLabel}:${c.dmg}</span>
-        <span class="ch">${spdLabel}</span>
-        <span class="ch">Макс.ур:${c.maxLv || MAX_LV}</span>
-        ${c.id === 'gojo' || c.id === 'gojoAwakened' ? `<span class="ch" style="background:#e9d5ff;color:#7e22ce">${c.id === 'gojoAwakened' ? 'Пробужденная форма' : 'Обычная форма'}</span>` : ''}
-      </div>
-      ${!cnt ? '<button class="bsq lk" disabled>Не открыт</button>' : ins ? `<button class="bsq in" onclick="tgSq('${c.id}')">Убрать из отряда</button>` : `<button class="bsq out" onclick="tgSq('${c.id}')">В отряд</button>`}
-    </div>`;
+  const invUnits = CH.filter(c => c.id !== 'gojoAwakened' || st.gojoAwakened || st.own.gojoAwakened > 0);
+  if (!invUnits.some(c => c.id === invSelected)) invSelected = invUnits[0].id;
+  document.getElementById('in-l').innerHTML = invUnits.map(c => {
+    const cnt = st.own[c.id] || 0, ins = st.sq.includes(c.id);
+    return `<button class="inv-slot ${invSelected === c.id ? 'sel' : ''} ${cnt ? '' : 'locked'}" style="background:${INV_BG[c.ri]}" onclick="selectInvUnit('${c.id}')">
+      ${ins ? '<span class="inv-check">✓</span>' : ''}
+      <span class="inv-avatar">${svg(c.id)}</span>
+      <span class="inv-name">${c.n}</span>
+      ${cnt > 1 ? `<span class="inv-count">x${cnt}</span>` : ''}
+    </button>`;
   }).join('');
+  document.getElementById('in-details').innerHTML = `<div class="inv-details">${renderInventoryDetails()}</div>`;
 
   document.getElementById('as-l').innerHTML = GACHA_RAR.map(r => `<div class="sw-r"><div><b style="font-size:12px">${r.n}</b> <small style="color:#64748b">(+${r.r})</small></div><label class="sw"><input type="checkbox" ${st.as[r.k] ? 'checked' : ''} onchange="st.as['${r.k}']=this.checked;if(typeof saveStoryProgress==='function')saveStoryProgress()"><span class="sl"></span></label></div>`).join('');
   document.getElementById('gp-l').innerHTML = CH.filter(c => c.id !== 'gojoAwakened').map(c => {
