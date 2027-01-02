@@ -308,7 +308,7 @@ const CH = [
   {id:'itadori', n:'Итадори',        ri:3, cost:110, dmg:54,  spd:2,    rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:4, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
   {id:'gojo',    n:'Годжо',          ri:5, cost:240, dmg:175, spd:1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синий, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с): всасывает врагов и наносит урон • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'},
-  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: синий вихрь вращается вокруг Годжо по часовой стрелке и засасывает врагов в зону • Ур.6 Hollow Purple 200%: урон по всей карте • Ур.7 Unlimited Void: оглушение карты вручную'}
+  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: синий вихрь вращается вокруг Годжо по часовой стрелке 5 секунд и засасывает врагов в зону • Ур.6 Hollow Purple 200%: урон по всей карте • Ур.7 Unlimited Void: оглушение карты вручную'}
 ];
 
 const isGojoUnit = id => id === 'gojo' || id === 'gojoAwakened';
@@ -322,7 +322,7 @@ const GOJO_ABILITIES = [
 const getGojoAbilities = lv => GOJO_ABILITIES.filter(a => lv >= a.minLv);
 const AWAKENED_GOJO_ABILITIES = [
   {minLv:2, k:'red', name:'Reversal Red', color:'#ef4444', cd:5, aoe:true, radius:52},
-  {minLv:4, k:'blue', name:'Maximum Output Blue', color:'#38bdf8', cd:20, slow:4, execute:.25, radius:80, duration:3, pullSpeed:140, tick:.25, tickDamage:.12},
+  {minLv:4, k:'blue', name:'Maximum Output Blue', color:'#38bdf8', cd:20, slow:4, execute:.25, radius:80, duration:5, pullSpeed:140, tick:.25, tickDamage:.12},
   {minLv:6, k:'purple', name:'Hollow Purple 200%', color:'#a855f7', cd:60, map:true},
   {minLv:7, k:'unlimited', name:'Unlimited Void', color:'#e2e8f0', cd:180, manual:true, stun:3}
 ];
@@ -2061,7 +2061,7 @@ function useAwakenedGojoAbility(t, tg, ability) {
       kind:'vortex', owner:t, orbit:true, orbitR,
       x:t.x + Math.cos(angle) * orbitR, y:t.y + Math.sin(angle) * orbitR,
       r:ability.radius || 80,
-      l:ability.duration || 3, maxL:ability.duration || 3,
+      l:ability.duration || 5, maxL:ability.duration || 5,
       tick:ability.tick || .25, tickRate:ability.tick || .25,
       dmg:t.dmg, pull:ability.pullSpeed || 140, tickDamage:ability.tickDamage || .12,
       angle, slow:ability.slow || 4, execute:ability.execute || .25
@@ -2192,7 +2192,10 @@ function updateBlackHoles(dt) {
           return;
         }
       }
-      const step = Math.min((h.pull || 110) * (e.bs ? .35 : 1) * dt, Math.max(0, dist - 2));
+      const magnet = h.kind === 'vortex';
+      const stopDist = magnet ? (e.bs ? 22 : 14) : 2;
+      const pullSpeed = magnet ? 500 : (h.pull || 110);
+      const step = Math.min(pullSpeed * (e.bs ? .35 : 1) * dt, Math.max(0, dist - stopDist));
       if (step > 0) {
         e.x += (dx / dist) * step;
         e.y += (dy / dist) * step;
