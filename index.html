@@ -309,7 +309,7 @@ const CH = [
   {id:'itadori', n:'Итадори',        ri:3, cost:110, dmg:54,  spd:2,    rng:1.75, rl:'Ближний бой',    ds:'Кулак дивергента + Чёрная молния (5–10%)',                  pc:'#38bdf8', ab:'Кулак дивергента + Поток (4с: +3% шанс Чёрной молнии и +35% урона)'},
   {id:'megumi',  n:'Мегуми',         ri:4, cost:150, dmg:120, spd:0.22, rng:1.4,  rl:'Призыватель',    ds:'Десять теней: Ур.1 Псы • Ур.2 Лягушка • Ур.3 Нуэ • Ур.4 Слон • Ур.5 Махорага', pc:'#60a5fa', ab:'Десять теней: призывает шикигами от Завесы (Ур.1 Псы, Ур.2 Лягушка, Ур.3 Нуэ, Ур.4 Слон, Ур.5 Махорага)'},
   {id:'gojo',    n:'Годжо',          ri:5, cost:240, dmg:175, spd:1,  rng:1.4,  rl:'Ближний бой',    ds:'Белые кулаки + независимые способности: красный выстрел, синий, фиолетовый шар-пронзатель', pc:'#c084fc', ab:'Обычная атака: белый кулак • Красный (8с) • Синий (10с): всасывает врагов и наносит урон • Ур.5 большой фиолетовый шар (12с): летит вперед и пробивает всех'},
-  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: синий вихрь вращается вокруг Годжо по часовой стрелке 5 секунд и засасывает врагов в зону • Ур.6 Hollow Purple 200%: фиолетовый шар долетает до моба и взрывает всю карту • Ур.7 Unlimited Void: оглушение карты вручную'}
+  {id:'gojoAwakened', n:'Пробуждённый Годжо', ri:6, maxLv:7, cost:330, dmg:326, spd:1, rng:1.4, rl:'Ближний бой', ds:'Белый кулак + Reversal Red, Maximum Output Blue, Hollow Purple 200% и Unlimited Void', pc:'#a855f7', ab:'Ур.2 Reversal Red: AoE • Ур.4 Maximum Output Blue: синий вихрь вращается вокруг Годжо по часовой стрелке 5 секунд и засасывает врагов в зону • Ур.6 Hollow Purple 200%: фиолетовый шар долетает до моба и взрывает всю карту • Ур.7 Unlimited Void: домен на всю карту, все враги замирают на 10 секунд'}
 ];
 
 const isGojoUnit = id => id === 'gojo' || id === 'gojoAwakened';
@@ -325,7 +325,7 @@ const AWAKENED_GOJO_ABILITIES = [
   {minLv:2, k:'red', name:'Reversal Red', color:'#ef4444', cd:5, aoe:true, radius:52},
   {minLv:4, k:'blue', name:'Maximum Output Blue', color:'#38bdf8', cd:20, slow:4, execute:.25, radius:80, duration:5, pullSpeed:140, tick:.25, tickDamage:.12},
   {minLv:6, k:'purple', name:'Hollow Purple 200%', color:'#a855f7', cd:60, map:true},
-  {minLv:7, k:'unlimited', name:'Unlimited Void', color:'#e2e8f0', cd:180, manual:true, stun:3}
+  {minLv:7, k:'unlimited', name:'Unlimited Void', color:'#e2e8f0', cd:180, manual:true, stun:10, duration:10}
 ];
 const getAwakenedGojoAbilities = lv => AWAKENED_GOJO_ABILITIES.filter(a => lv >= a.minLv);
 const getUnitAbilities = (sp, lv) => sp.id === 'gojoAwakened' ? getAwakenedGojoAbilities(lv) : getGojoAbilities(lv);
@@ -1532,7 +1532,7 @@ function stB() {
     raidId: raid ? raid.id : null,
     stageWave: 1, stageWaves: st.md === 'story' ? storyWaves(storyStart) : 1,
     sp: 1, ps: 0, sc: st.sq[0], st: null,
-    tw: [], em: [], pr: [], ef: [], dl: [], hd: [], bh: [],
+    tw: [], em: [], pr: [], ef: [], dl: [], hd: [], bh: [], domain: 0,
     sq: [], stm: 0, wc: 0, ov: 0, cutscene: null, inspect: null,
     waveActive: st.md === 'story' || autoStart, waveRewarded: false
   };
@@ -2078,8 +2078,9 @@ function useAwakenedGojoAbility(t, tg, ability) {
     return;
   }
   if (ability.k === 'unlimited') {
-    bt.em.forEach(e => applyStun(e, ability.stun || 3));
-    bt.ef.push({type:'void', x:LW / 2, y:LH / 2, r:Math.max(LW, LH), maxL:1, l:1, c:ability.color});
+    bt.domain = ability.duration || 10;
+    bt.em.forEach(e => { e.st = Math.max(e.st || 0, bt.domain); });
+    bt.ef.push({type:'void', x:LW / 2, y:LH / 2, r:Math.hypot(LW, LH), maxL:bt.domain, l:bt.domain, c:ability.color});
   }
 }
 
@@ -2227,6 +2228,10 @@ function updateBlackHoles(dt) {
 
 function upd(dt) {
   if (bt.ov && bt.rewarded) return;
+  if (bt.domain > 0) {
+    bt.domain = Math.max(0, bt.domain - dt);
+    bt.em.forEach(e => { e.st = Math.max(e.st || 0, bt.domain); });
+  }
   if (bt.sq.length) {
     bt.stm -= dt;
     if (bt.stm <= 0) {
@@ -2826,13 +2831,31 @@ function drawEffect(f) {
     return;
   }
   if (f.type === 'void') {
-    ctx.fillStyle = 'rgba(9,13,22,.72)';
+    const fade = Math.min(1, f.l * 2, pr * 5);
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = 'rgba(9,13,22,.78)';
     ctx.fillRect(0, 0, LW, LH);
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(f.x, f.y, pr * f.r * .7, 0, 7); ctx.stroke();
+    const grow = Math.min(1, pr * 5), ringR = 50 + grow * 90;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 5;
+    ctx.shadowColor = '#fde047';
+    ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.arc(f.x, f.y, ringR, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(f.x, f.y, ringR * .82, 0, 7); ctx.stroke();
     ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.arc(f.x, f.y, 18 + pr * 20, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(f.x, f.y, 24 + Math.sin(tm * 4) * 4, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(226,232,240,.7)';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 6; k++) {
+      const a = tm * 2 + k * Math.PI / 3;
+      ctx.beginPath(); ctx.arc(f.x, f.y, ringR * (1.1 + k * .08), a, a + .7); ctx.stroke();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('INFINITE VOID', LW / 2, 24);
     ctx.restore();
     return;
   }
