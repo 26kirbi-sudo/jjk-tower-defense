@@ -2149,6 +2149,22 @@ function updateBossAbility(e, dt) {
     e.healTm = 5;
     return;
   }
+  if (e.kind === 'toji') {
+    if (e.tojiTm === undefined) e.tojiTm = 4;
+    e.tojiTm -= dt;
+    if (e.tojiTm > 0) return;
+    const target = bt.tw.slice().sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
+    if (!target) { e.tojiTm = 1; return; }
+    bt.tw = bt.tw.filter(t => t !== target);
+    if (bt.st === target) bt.st = null;
+    if (target.sp.id === 'megumi') bt.hd = bt.hd.filter(h => h.owner !== target);
+    bt.tw.forEach(t => { t.stun = Math.max(t.stun || 0, 4); });
+    bt.hd.forEach(h => { h.stun = Math.max(h.stun || 0, 4); });
+    bt.ef.push({type:'flow', x:target.x, y:target.y, r:34, maxL:.7, l:.7, c:'#f43f5e'});
+    bt.ef.push({type:'damage', x:target.x, y:target.y - 20, text:'Уничтожен', maxL:.8, l:.8, c:'#f43f5e'});
+    e.tojiTm = 6;
+    return;
+  }
   if (e.kind !== 'dagon') return;
   if (e.spawnTm === undefined) e.spawnTm = 5;
   if (e.waveTm === undefined) e.waveTm = 8;
