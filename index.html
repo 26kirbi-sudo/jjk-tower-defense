@@ -254,7 +254,7 @@ const svg = id => ({
   itadori:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g2)"/><path d="M11 64C11 45 53 45 53 64Z" fill="#0f172a"/><path d="M15 51Q32 61 49 51L47 45Q32 52 17 45Z" fill="#dc2626"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><path d="M16 31L19 19L26 23L32 16L38 23L45 19L48 31C40 24 24 24 16 31Z" fill="#f472b6"/><circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/></svg>`,
   megumi:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g3)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#1e3a8a"/><circle cx="32" cy="35" r="13" fill="#fde68a"/><path d="M14 33L12 20L21 24L25 12L32 21L39 12L43 24L52 20L50 33C41 26 23 26 14 33Z" fill="#090d16"/><circle cx="27" cy="35" r="2"/><circle cx="37" cy="35" r="2"/></svg>`,
   gojo:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="64" height="64" fill="url(#g4)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><rect x="18" y="29" width="28" height="8.5" rx="2.5" fill="#090d16"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/></svg>`,
-  gojoAwakened:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect width="64" height="64" fill="url(#g6)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/><circle cx="27" cy="34" r="2.2" fill="#090d16"/><circle cx="37" cy="34" r="2.2" fill="#090d16"/><circle cx="27" cy="34" r="1.1" fill="#38bdf8"/><circle cx="37" cy="34" r="1.1" fill="#38bdf8"/></svg>`,
+  gojoAwakened:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect width="64" height="64" fill="url(#g6)"/><path d="M12 64C12 46 52 46 52 64Z" fill="#090d16"/><circle cx="32" cy="36" r="13" fill="#fef3c7"/><path d="M16 29L18 15L25 21L32 11L39 21L46 15L48 29Z" fill="#fff"/><circle cx="27" cy="34" r="2.8" fill="#38bdf8"/><circle cx="37" cy="34" r="2.8" fill="#38bdf8"/></svg>`,
   inumaki:`<svg viewBox="0 0 64 64"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><rect width="64" height="64" fill="url(#g5)"/><path d="M10 64C14 45 50 45 54 64Z" fill="#312e81"/><circle cx="32" cy="32" r="14" fill="#fde68a"/><path d="M17 30L20 14L27 21L32 10L38 21L46 14L48 31Z" fill="#f3e8ff"/><path d="M18 34Q32 44 46 34" fill="none" stroke="#7e22ce" stroke-width="2"/><path d="M8 25Q2 32 8 39M56 25Q62 32 56 39" fill="none" stroke="#f3e8ff" stroke-width="2" stroke-linecap="round"/></svg>`
 }[id]);
 
@@ -328,11 +328,10 @@ const MODE_NAMES = {story:'Стори', endless:'Бесконечный', boss:'
 const STORY_PROGRESS_KEY = 'jjk-story-progress-v1';
 const GOJO_AWAKENING_COST = 30;
 const AWAKENING_RAID_COUNT = 1;
-const gojoFormName = () => st.gojoAwakened ? 'Пробужденный Годжо' : 'Годжо';
 
 function applyAwakenedGojo() {
   st.gojoAwakened = true;
-  st.own.gojo = 0;
+  st.own.gojo = Math.max(1, st.own.gojo || 0);
   st.own.gojoAwakened = 1;
   st.sq = st.sq.map(id => id === 'gojo' ? 'gojoAwakened' : id);
   if (!st.sq.includes('gojoAwakened') && st.sq.length < 4) st.sq.push('gojoAwakened');
@@ -523,14 +522,14 @@ function ui() {
   document.getElementById('g-t').textContent =
   document.getElementById('gt2').textContent =
   document.getElementById('i-tal').textContent = st.tal;
-  document.getElementById('m-u').textContent = Object.values(st.own).filter(v => v > 0).length;
+  document.getElementById('m-u').textContent = Object.entries(st.own).filter(([id, count]) => count > 0 && (id !== 'gojoAwakened' || !st.own.gojo)).length;
   document.getElementById('i-c').textContent =
   document.getElementById('is-c').textContent = st.sq.length;
   document.getElementById('m-md').textContent = 'Режим: ' + MODE_NAMES[st.md];
-  document.getElementById('m-sq').innerHTML = st.sq.map(id => `<span class="pill"><span style="width:14px;height:14px;border-radius:4px;overflow:hidden;display:inline-block">${svg(id)}</span>${id === 'gojo' ? gojoFormName() : CH.find(x => x.id === id).n}</span>`).join('');
+  document.getElementById('m-sq').innerHTML = st.sq.map(id => `<span class="pill"><span style="width:14px;height:14px;border-radius:4px;overflow:hidden;display:inline-block">${svg(id)}</span>${CH.find(x => x.id === id).n}</span>`).join('');
 
   document.getElementById('in-l').innerHTML = CH.filter(c => {
-    if (c.id === 'gojo') return !(st.gojoAwakened || st.own.gojoAwakened > 0);
+    if (c.id === 'gojo') return true;
     if (c.id === 'gojoAwakened') return st.gojoAwakened || st.own.gojoAwakened > 0;
     return true;
   }).map(c => {
@@ -540,7 +539,7 @@ function ui() {
     return `<div class="cc" style="opacity:${cnt ? 1 : .6}">
       <div class="ct">
         <div class="av">${svg(c.id)}</div>
-        <div><b>${c.id === 'gojo' ? gojoFormName() : c.n} ${cnt > 1 ? '(x' + cnt + ')' : ''}</b><br><span class="rp ${r.c}">${r.n}</span></div>
+        <div><b>${c.n} ${cnt > 1 ? '(x' + cnt + ')' : ''}</b><br><span class="rp ${r.c}">${r.n}</span></div>
       </div>
       <div style="font-size:11px;color:#64748b;margin-bottom:6px">${c.rl} • ${c.ds}</div>
       ${c.id === 'megumi' ? renderShikiPills(5) : ''}
@@ -549,7 +548,7 @@ function ui() {
         <span class="ch">${dmgLabel}:${c.dmg}</span>
         <span class="ch">${spdLabel}</span>
         <span class="ch">Макс.ур:${c.maxLv || MAX_LV}</span>
-        ${c.id === 'gojo' ? `<span class="ch" style="background:#e9d5ff;color:#7e22ce">${st.gojoAwakened ? 'Пробужденная форма' : 'Обычная форма'}</span>` : ''}
+        ${c.id === 'gojo' || c.id === 'gojoAwakened' ? `<span class="ch" style="background:#e9d5ff;color:#7e22ce">${c.id === 'gojoAwakened' ? 'Пробужденная форма' : 'Обычная форма'}</span>` : ''}
       </div>
       ${!cnt ? '<button class="bsq lk" disabled>Не открыт</button>' : ins ? `<button class="bsq in" onclick="tgSq('${c.id}')">Убрать из отряда</button>` : `<button class="bsq out" onclick="tgSq('${c.id}')">В отряд</button>`}
     </div>`;
@@ -681,10 +680,8 @@ function drawTok(t, x, y) {
     if (!awakenedGojo) {
       ctx.fillStyle = '#090d16'; ctx.fillRect(-8, -2.5, 16, 4.5);
     } else {
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath(); ctx.arc(-2.6, 1.5, 1.25, 0, 7); ctx.arc(2.6, 1.5, 1.25, 0, 7); ctx.fill();
       ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(-2.6, 1.5, .65, 0, 7); ctx.arc(2.6, 1.5, .65, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(-2.6, 1.5, 1.8, 0, 7); ctx.arc(2.6, 1.5, 1.8, 0, 7); ctx.fill();
     }
     ctx.fillStyle = '#fff'; ctx.beginPath();
     ctx.moveTo(-8.5, -2); ctx.lineTo(-6.5, -12.5); ctx.lineTo(-2, -7); ctx.lineTo(0, -14.5);
@@ -1878,7 +1875,7 @@ function renderInspectorHtml(force) {
     if (!force && ik === _insKey) return;
     _insKey = ik;
     const dmgLabel = c.id === 'megumi' ? 'Сила теней' : 'Урон';
-    ins.innerHTML = `<b>${c.id === 'gojo' ? gojoFormName() : c.n}</b> <span class="ch">${dmgLabel} ${c.dmg}</span>${c.id === 'megumi' ? renderShikiPills(1) : ''}<div style="font-size:11px;color:#64748b;margin-top:4px">${c.rl} • ${c.ds}</div>`;
+    ins.innerHTML = `<b>${c.n}</b> <span class="ch">${dmgLabel} ${c.dmg}</span>${c.id === 'megumi' ? renderShikiPills(1) : ''}<div style="font-size:11px;color:#64748b;margin-top:4px">${c.rl} • ${c.ds}</div>`;
   }
 }
 
@@ -1899,7 +1896,7 @@ function bUi(force) {
     _dkKey = dk;
     document.getElementById('dp-b').innerHTML = st.sq.map(id => {
       const c = CH.find(x => x.id === id);
-      return `<button class="dp ${bt.sc === id ? 'sel' : ''}" onclick="bt.sc='${id}';bt.st=null;bUi(true)">${id === 'gojo' ? gojoFormName() : c.n} (${c.cost})</button>`;
+      return `<button class="dp ${bt.sc === id ? 'sel' : ''}" onclick="bt.sc='${id}';bt.st=null;bUi(true)">${c.n} (${c.cost})</button>`;
     }).join('');
   }
   renderInspectorHtml(force);
@@ -2936,7 +2933,7 @@ function drw() {
       ctx.restore();
     }
     drawTok(t, t.x, t.y);
-    let lb = t.sp.id === 'gojo' && st.gojoAwakened ? 'Пробужденный Годжо' : t.sp.n;
+    let lb = t.sp.n;
     if (t.fl > 0) lb = '⚡' + t.sp.n;
     const lbY = t.sp.id === 'gojoAwakened' ? t.y - 32 : t.y - 21;
     ctx.font = '700 10px sans-serif';
