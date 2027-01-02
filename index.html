@@ -2077,7 +2077,7 @@ function useAwakenedGojoAbility(t, tg, ability) {
   if (ability.k === 'purple') {
     const target = tg || closestToVeil(bt.em);
     if (!target) return;
-    bt.pr.push({x:t.x, y:t.y, tg:target, dmg:0, id:'gojoAwakened', cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:'purple', radius:26, range:Math.hypot(LW, LH) * 2});
+    bt.pr.push({x:t.x, y:t.y, tg:target, dmg:0, id:'gojoAwakened', cl:ability.color, lv:t.lv, ox:t.x, oy:t.y, kind:'purple', radius:26, owner:t});
     bt.ef.push({type:'flow', x:t.x, y:t.y, r:24, maxL:.5, l:.5, c:ability.color});
     return;
   }
@@ -2372,7 +2372,10 @@ function upd(dt) {
       const next = targetInRange(bt.em, ox, oy, p.range);
       if (next) p.tg = next;
     }
-    if (!bt.em.includes(p.tg)) { bt.pr.splice(i, 1); continue; }
+    if (!bt.em.includes(p.tg)) {
+      if (p.id === 'gojoAwakened' && p.kind === 'purple' && p.owner && p.owner.specialTms) p.owner.specialTms.purple = 0;
+      bt.pr.splice(i, 1); continue;
+    }
     const dx = p.tg.x - p.x, dy = p.tg.y - p.y, ds = Math.hypot(dx, dy);
     if (ds <= 240 * dt) { hit(p); bt.pr.splice(i, 1); }
     else { p.x += (dx / ds) * 240 * dt; p.y += (dy / ds) * 240 * dt; }
